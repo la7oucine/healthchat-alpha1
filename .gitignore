@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.android-build-cache/
+android/**/build/
+android/.gradle/
+android/local.properties
+*.apk
+healthchat-alpha-1-android-project.zip

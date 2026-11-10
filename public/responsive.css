@@ -1,0 +1,434 @@
+/* Small-screen layout. The existing UPSSA color palette is defined in style.css. */
+@media screen and (max-width: 639px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    box-shadow: none;
+  }
+
+  .app-header {
+    gap: 10px;
+    padding: max(8px, env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  }
+
+  .brand-logo {
+    max-width: 38vw;
+    max-height: 40px;
+    object-fit: contain;
+  }
+
+  .app-title {
+    padding-inline-start: 10px;
+  }
+
+  .app-header h1 { font-size: 1rem; }
+  .app-header p { font-size: 0.7rem; line-height: 1.3; }
+
+  .disclaimer {
+    padding: 7px 12px;
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--accent-soft);
+    border-bottom: 1px solid #cfe7ea;
+  }
+
+  .tool-btn {
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 10px;
+    border-color: var(--primary);
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .tool-btn:hover { background: var(--primary-dark); }
+
+  .chat {
+    min-height: 0;
+    padding: 12px 10px;
+    gap: 8px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .msg {
+    max-width: 90%;
+    padding: 10px 12px;
+    font-size: 0.94rem;
+  }
+
+  .msg.bot {
+    border: 1px solid var(--accent-soft);
+    box-shadow: 0 2px 6px rgba(0, 64, 83, 0.06);
+  }
+
+  .typing { padding: 8px 14px; }
+
+  .attach-tray {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .input-bar {
+    gap: 6px;
+    margin: 0 calc(10px + env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    padding: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0, 64, 83, 0.08);
+  }
+
+  .input-bar textarea {
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px;
+    border-color: var(--accent-soft);
+    background: #fff;
+    font-size: 16px;
+  }
+
+  .input-bar .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .voice-lang {
+    min-width: 44px;
+    height: 44px;
+    padding-inline: 3px;
+    font-size: 0.76rem;
+  }
+
+  .input-bar button[type="submit"] {
+    min-width: 52px;
+    height: 44px;
+    padding-inline: 12px;
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 92vh;
+    max-height: calc(100dvh - env(safe-area-inset-top));
+    border-radius: 18px 18px 0 0;
+  }
+
+  .modal-head { padding: 12px 14px; }
+  .modal-head h2 { font-size: 1rem; }
+
+  .close {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-body {
+    min-height: 0;
+    padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .row:not(.city-row):not(.patient-fields) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .row label { min-width: 0; }
+
+  .city-row input {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .city-row button,
+  .modal-body > .primary-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .patient-fields input {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+
+  .modal select,
+  .modal input[type="text"] { min-height: 44px; }
+
+  .place { min-width: 0; }
+  .place-top { align-items: flex-start; }
+  .place-name { min-width: 0; overflow-wrap: anywhere; }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .modal-actions .secondary-btn {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  .report-doc { padding: 12px; overflow-wrap: anywhere; }
+
+  .report-info { grid-template-columns: minmax(0, 1fr); }
+
+  .report-info-cell + .report-info-cell {
+    border-inline-start: 0;
+    border-top: 1px solid #cfe7ea;
+  }
+}
+
+@media screen and (max-width: 359px) {
+  .app-header { gap: 8px; }
+  .brand-logo { max-width: 34vw; max-height: 36px; }
+  .app-title { padding-inline-start: 8px; }
+  .app-header h1 { font-size: 0.94rem; }
+  .input-bar { gap: 4px; }
+  .input-bar .icon-btn { width: 38px; height: 42px; }
+  .voice-lang { min-width: 40px; height: 42px; }
+  .input-bar button[type="submit"] { min-width: 48px; height: 42px; padding-inline: 9px; }
+}
+
+/* Material You-inspired phone treatment, mapped to the existing UPSSA colors. */
+@media screen and (max-width: 639px) {
+  .app-header {
+    min-height: 64px;
+    border-bottom: 1px solid var(--accent-soft);
+  }
+
+  .app-header h1 {
+    font-size: 1.08rem;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+
+  .disclaimer {
+    margin: 8px 12px 2px;
+    border: 1px solid #e7e0d3;
+    border-radius: 16px;
+  }
+
+  .toolbar {
+    background: var(--bg);
+    border: 0;
+    padding: 10px 12px 8px;
+  }
+
+  .tool-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 64px;
+    padding: 10px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--accent-soft);
+    color: var(--primary);
+    text-align: start;
+    box-shadow: none;
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+
+  .tool-btn:hover { background: var(--accent-soft); }
+  .tool-btn:active { transform: scale(0.98); }
+
+  .tool-icon {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .tool-icon svg,
+  .input-bar svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .tool-btn:focus-visible,
+  .input-bar button:focus-visible,
+  .voice-lang:focus-visible,
+  .modal button:focus-visible,
+  .modal input:focus-visible,
+  .modal select:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .msg {
+    border-radius: 20px;
+  }
+
+  .msg.bot {
+    border-radius: 20px 20px 20px 6px;
+  }
+
+  .msg.user {
+    border-radius: 20px 20px 6px 20px;
+  }
+
+  .input-bar {
+    align-items: center;
+    gap: 4px;
+    margin: 0 calc(12px + env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    padding: 7px;
+    border: 0;
+    border-radius: 28px;
+    background: var(--accent-soft);
+    box-shadow: none;
+  }
+
+  .input-bar textarea {
+    min-height: 46px;
+    border: 0;
+    border-radius: 22px;
+    background: #fff;
+  }
+
+  .input-bar textarea:focus {
+    border: 0;
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  .input-bar .icon-btn {
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--primary);
+  }
+
+  .input-bar .icon-btn:hover { background: var(--accent-soft); }
+  .input-bar .icon-btn.listening { background: var(--danger-bg); }
+
+  .input-bar button[type="submit"] {
+    display: grid;
+    flex: 0 0 46px;
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    padding: 0;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .input-bar button[type="submit"] svg { width: 21px; height: 21px; }
+
+  .voice-lang {
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--primary);
+  }
+
+  .modal {
+    border-radius: 28px 28px 0 0;
+  }
+
+  .modal-handle {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 4px;
+    margin: 10px auto 0;
+    border-radius: 999px;
+    background: var(--primary-mid);
+    opacity: 0.35;
+  }
+
+  .modal-head {
+    border-bottom-color: var(--accent-soft);
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .modal-head h2 { font-size: 1.15rem; font-weight: 650; }
+
+  .close {
+    background: var(--accent-soft);
+    color: var(--primary);
+  }
+
+  .modal select,
+  .modal input[type="text"] {
+    border: 0;
+    border-radius: 14px;
+    background: var(--bg);
+  }
+
+  .modal select:focus,
+  .modal input[type="text"]:focus {
+    border: 0;
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    min-height: 44px;
+    border-radius: 999px;
+  }
+
+  .secondary-btn {
+    border: 0;
+    background: var(--accent-soft);
+    color: var(--primary);
+  }
+
+  .secondary-btn:hover { background: var(--accent-soft); }
+
+  .place {
+    border: 0;
+    border-radius: 20px;
+    background: var(--bg);
+  }
+
+  .report-doc {
+    border: 0;
+    border-radius: 20px;
+    background: var(--bg);
+  }
+}
+
+@media (min-width: 640px) {
+  .modal-handle { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-btn { transition: none; }
+}
