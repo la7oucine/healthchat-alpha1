@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: healthchat-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: MODEL
+        value: claude-sonnet-5
+      - key: CORS_ORIGINS
+        value: https://localhost
