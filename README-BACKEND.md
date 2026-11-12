@@ -7,13 +7,14 @@ The API key belongs on the Node.js server, never in `public/` or inside the APK.
 1. Create an Anthropic API key and add usage credits in the Anthropic Console.
 2. Put the key in the project-root `.env` file as `ANTHROPIC_API_KEY=...`.
 3. Run `npm start` and open `http://localhost:3000`.
+4. Open `http://localhost:3000/api/health`. AI should show `"aiReady":true` and `"mode":"ai"`.
 
-## Enable AI in the APK
+## Enable AI on Render and in the APK
 
-1. Deploy this Node.js project on a host with a public HTTPS address.
-2. Add `ANTHROPIC_API_KEY` as a private environment variable on that host. Set `MODEL=claude-sonnet-5` if needed.
-3. Allow the app origin by setting `CORS_ORIGINS=https://localhost` on the host.
-4. Set `window.HEALTHCHAT_API_BASE_URL` in `public/api-config.js` to the backend origin only, such as `https://healthchat-api.example.com` (no `/api` suffix).
-5. Run `npm run android:sync`, then build a new APK with `npm run android:apk`.
+1. Upload this project to the GitHub repository connected to the Render web service, then deploy the latest commit.
+2. In Render's Environment settings, add `ANTHROPIC_API_KEY` as a **private environment variable**. Copy it directly from the provider's console; never add it to GitHub or `public/`.
+3. Keep `MODEL=claude-sonnet-5` and `CORS_ORIGINS=https://localhost` for the Android WebView.
+4. After deployment, open `https://healthchat-alpha1.onrender.com/api/health`. AI should show `"aiReady":true` and `"mode":"ai"`.
+5. The website calls its own `/api` routes. The native app uses the Render URL from `public/api-config.js`. If the backend URL changes, update it there, then run `npm run android:sync` and rebuild the APK.
 
-Chat and report requests use the configured backend. Leaving the URL blank keeps the native app in demo mode.
+If health reports `"aiReady":false`, the key is missing from Render or the service has not restarted after saving it. The health endpoint never returns the key itself. Chat and report requests use the same backend.
