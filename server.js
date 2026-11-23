@@ -188,6 +188,17 @@ function cleanPatientLocation(raw) {
   };
 }
 
+function cleanNearbyMapResults(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 10).filter((item) => item && typeof item === "object").map((item) => ({
+    name: typeof item.name === "string" ? item.name.slice(0, 160) : "",
+    category: typeof item.category === "string" ? item.category.slice(0, 100) : "",
+    address: typeof item.address === "string" ? item.address.slice(0, 240) : "",
+    googleMapsUri: typeof item.googleMapsUri === "string" && /^https:\/\/(?:www\.)?google\.com\//i.test(item.googleMapsUri) ? item.googleMapsUri.slice(0, 500) : "",
+    distanceMeters: Number.isFinite(item.distanceMeters) && item.distanceMeters >= 0 ? Math.min(100000, item.distanceMeters) : null
+  })).filter((item) => item.name);
+}
+
 function buildPatientContext(profile, location) {
   if (!profile && !location) return "";
   const locationRule = location
@@ -198,6 +209,11 @@ function buildPatientContext(profile, location) {
 - The patient's city comes from their profile. Do not infer an exact address from GPS coordinates or repeat the coordinates in your reply.
 ${locationRule}
 ${JSON.stringify({ profile, oneTimeLocation: location })}`;
+}
+
+function nearbyMapContext(places) {
+  if (!places.length) return "";
+  return `\n\nPATIENT-REQUESTED NEARBY MAP RESULTS (Google Maps listings, not clinical recommendations):\n- The patient explicitly searched the Nearby map tab and asks the AI to use these results. Mention that you used the Nearby map. Give only the closest relevant listings and their distances; do not claim opening hours, quality, availability, or endorsement. Encourage the patient to open the Google Maps link or call to confirm.\n${JSON.stringify(places)}`;
 }
 
 const cityWords = [
@@ -363,8 +379,10 @@ app.post("/api/chat", rateLimit, async (req, res) => {
   const fileCount = Array.isArray(lastContent) ? lastContent.length - 1 : 0;
   const patientProfile = cleanPatientProfile(req.body && req.body.patientProfile);
   const patientLocation = cleanPatientLocation(req.body && req.body.patientLocation);
+  const nearbyPlaces = cleanNearbyMapResults(req.body && req.body.nearbyMapResults);
   const patientContext = buildPatientContext(patientProfile, patientLocation);
   const doctorContext = doctorDirectoryContext(lastUserText(req.body && req.body.messages), patientProfile && patientProfile.city);
+  const nearbyContext = nearbyMapContext(nearbyPlaces);
 
   // DEMO MODE: no API key, so return a sample reply instead of calling Claude
   if (!client) {
@@ -397,7 +415,7 @@ app.post("/api/chat", rateLimit, async (req, res) => {
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: fileCount ? 2000 : 1000,
-      system: SYSTEM_PROMPT + patientContext + doctorContext,
+      system: SYSTEM_PROMPT + patientContext + doctorContext + nearbyContext,
       messages
     });
 

@@ -707,7 +707,8 @@ async function backendReply(locationForAi = null) {
         messages: buildPayloadMessages(),
         uiLanguage: getLanguage(),
         ...(patientProfile ? { patientProfile } : {}),
-        ...(locationForAi ? { patientLocation: locationForAi } : {})
+        ...(locationForAi ? { patientLocation: locationForAi } : {}),
+        ...(window.HealthChatNearbyMapResults?.length ? { nearbyMapResults: window.HealthChatNearbyMapResults } : {})
       }),
       ...(controller ? { signal: controller.signal } : {})
     });
@@ -753,7 +754,9 @@ async function handleSend(text, attachments = [], userDraft = text, locationForA
   setLoading(true);
   try {
     const isAiResponse = Boolean(API_URL && window.HealthChatApi.aiReady);
-    const reply = isAiResponse ? await backendReply(isLocationShared ? locationForAi : null) : await demoReply();
+    const usedNearbyResults = isAiResponse && Boolean(window.HealthChatNearbyMapResults?.length);
+    let reply = isAiResponse ? await backendReply(isLocationShared ? locationForAi : null) : await demoReply();
+    if (usedNearbyResults) reply += "\n\n" + t("chat.nearbyUsed");
     addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
     chatHistory.push({ role: "assistant", content: reply });
     updateReportAvailability();
