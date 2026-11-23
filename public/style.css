@@ -1,17 +1,25 @@
 :root {
-  /* Colors taken from the UPSSA logo */
-  --primary: #004053;       /* deep teal (logo text) */
-  --primary-dark: #00303f;
-  --primary-mid: #035b75;   /* logo wing blue */
-  --accent: #4f7f85;        /* softened UPSSA turquoise */
-  --accent-soft: #e9f0f1;
-  --bg: #f2f6f7;
-  --user-bubble: #004053;
+  /* Calm cobalt and cyan palette from the HealthChat heart mark. */
+  --primary: #0a5ce4;
+  --primary-dark: #0849b8;
+  --primary-mid: #0878aa;
+  --accent: #08bfc4;
+  --accent-soft: #e2f6fa;
+  --bg: #f3f7fb;
+  --user-bubble: #0a5ce4;
   --bot-bubble: #ffffff;
   --text: #1f2937;
   --muted: #5f6f78;
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
+  --hc-native-safe-top: 0px;
+  --hc-native-safe-right: 0px;
+  --hc-native-safe-bottom: 0px;
+  --hc-native-safe-left: 0px;
+  --hc-safe-top: max(env(safe-area-inset-top, 0px), var(--hc-native-safe-top, 0px));
+  --hc-safe-right: max(env(safe-area-inset-right, 0px), var(--hc-native-safe-right, 0px));
+  --hc-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--hc-native-safe-bottom, 0px));
+  --hc-safe-left: max(env(safe-area-inset-left, 0px), var(--hc-native-safe-left, 0px));
 }
 
 * { box-sizing: border-box; }

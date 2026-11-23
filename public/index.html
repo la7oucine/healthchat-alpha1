@@ -2,82 +2,215 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#004053" />
-  <link rel="icon" type="image/png" href="favicon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0756c7" />
+  <link rel="icon" type="image/png" href="favicon.png?v=heart-blue-1" />
   <title data-i18n="app.documentTitle">HealthChat — General health information</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=google-sans-flex-1" />
-  <link rel="stylesheet" href="features.css?v=no-location-search-light-only-1" />
-  <link rel="stylesheet" href="responsive.css?v=calm-ui-10s-3" />
-  <link rel="stylesheet" href="theme.css?v=basic-profile-2" />
+  <link rel="stylesheet" href="style.css?v=heart-blue-1" />
+  <link rel="stylesheet" href="features.css?v=safety-check-1" />
+  <link rel="stylesheet" href="responsive.css?v=web-wrapper-2" />
+  <link rel="stylesheet" href="theme.css?v=heart-blue-1" />
 </head>
 <body>
   <div id="opening-splash" class="opening-splash" aria-hidden="true">
-    <div class="logo-crop splash-logo"><img src="logo.png" alt="" /></div>
+    <div class="splash-content">
+      <div class="splash-logo"><img src="logo.png?v=heart-blue-1" alt="" /></div>
+      <p class="splash-message" data-i18n="app.loading">Preparing HealthChat…</p>
+      <div class="splash-progress" aria-hidden="true"><span></span></div>
+    </div>
   </div>
 
   <div class="app">
     <header class="app-header">
       <div class="brand-group">
         <a id="home-link" class="brand-home-link" href="/" aria-label="Go to home" title="Go to home" data-i18n-aria-label="app.home" data-i18n-title="app.home">
-          <span class="logo-crop brand-logo-crop"><img class="brand-logo" src="logo.png" alt="UPSSA" data-i18n-alt="app.logoAlt" width="131" height="48" /></span>
+          <img class="brand-logo" src="logo.png?v=heart-blue-1" alt="HealthChat logo" data-i18n-alt="app.logoAlt" width="48" height="48" />
         </a>
       </div>
       <div class="header-actions">
-        <label class="sr-only" for="app-language" data-i18n="prefs.languageLabel">App language</label>
-        <select id="app-language" class="app-language" aria-label="App language" title="App language" data-i18n-aria-label="prefs.languageLabel" data-i18n-title="prefs.languageLabel">
-          <option value="en">EN</option>
-          <option value="fr">FR</option>
-          <option value="ar">AR</option>
-        </select>
-        <button type="button" id="btn-profile" class="profile-trigger" aria-label="Profile" title="Profile" data-i18n-aria-label="profile.open" data-i18n-title="profile.open">
-          <img id="profile-button-photo" class="profile-trigger-photo hidden" alt="" />
-          <svg id="profile-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        </button>
-        <button type="button" id="space-switch" class="settings-trigger space-switch-trigger hidden" aria-label="Switch space" title="Switch space" data-i18n-aria-label="roles.switch" data-i18n-title="roles.switch">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3"/></svg>
-        </button>
-        <button type="button" id="btn-settings" class="settings-trigger" aria-label="Open settings" title="Open settings" data-i18n-aria-label="settings.open" data-i18n-title="settings.open">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-        </button>
+        <div class="header-menu-wrap" id="header-menu-wrap">
+          <button type="button" id="btn-header-menu" class="settings-trigger header-menu-trigger" aria-label="Open options" title="Open options" aria-haspopup="true" aria-expanded="false" aria-controls="header-menu" data-i18n-aria-label="prefs.menu" data-i18n-title="prefs.menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+          </button>
+          <div id="header-menu" class="header-menu hidden" role="group" aria-label="App options" data-i18n-aria-label="prefs.menu">
+            <h2 class="header-menu-heading" data-i18n="prefs.title">Quick settings</h2>
+            <div class="header-menu-language">
+              <label class="header-menu-label" for="app-language" data-i18n="prefs.languageLabel">App language</label>
+              <select id="app-language" class="app-language" aria-label="App language" title="App language" data-i18n-aria-label="prefs.languageLabel" data-i18n-title="prefs.languageLabel">
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">AR</option>
+              </select>
+            </div>
+            <label class="header-menu-field" for="quick-interface-mode">
+              <span class="header-menu-label" data-i18n="settings.interfaceMode">Interface style</span>
+              <select id="quick-interface-mode" class="header-menu-select" aria-label="Interface style" data-i18n-aria-label="settings.interfaceMode">
+                <option value="normal" data-i18n="settings.normalMode">Standard</option>
+                <option value="easy" data-i18n="settings.easyMode">Easy mode for older adults</option>
+              </select>
+            </label>
+            <label class="header-menu-field" for="quick-theme">
+              <span class="header-menu-label" data-i18n="settings.appearance">Color theme</span>
+              <select id="quick-theme" class="header-menu-select" aria-label="Color theme" data-i18n-aria-label="settings.appearance">
+                <option value="light" data-i18n="theme.light">Light</option>
+                <option value="dark" data-i18n="theme.dark">Dark</option>
+              </select>
+            </label>
+            <button type="button" id="space-switch" class="header-menu-action hidden" aria-label="Switch space" title="Switch space" data-i18n-aria-label="roles.switch" data-i18n-title="roles.switch">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3"/></svg>
+              <span id="space-switch-label" data-i18n="roles.switchToDoctor">Find nearby doctors</span>
+            </button>
+            <button type="button" id="btn-settings" class="header-menu-action" aria-label="Open settings" title="Open settings" data-i18n-aria-label="settings.open" data-i18n-title="settings.open">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+              <span data-i18n="settings.title">Settings</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
+    <section id="patient-welcome" class="patient-welcome home-greeting hidden" aria-labelledby="patient-home-greeting">
+      <div class="patient-welcome-avatar">
+        <img id="patient-home-photo" alt="" hidden />
+        <svg id="patient-home-avatar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      </div>
+      <div class="patient-welcome-copy">
+        <p class="patient-welcome-kicker" data-i18n="home.eyebrow">PATIENT SPACE</p>
+        <h2 id="patient-home-greeting" data-i18n="home.defaultGreeting">Hello!</h2>
+        <button type="button" id="btn-profile-home" class="home-profile-link" aria-label="Profile" data-i18n-aria-label="profile.open">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span data-i18n="profile.open">Profile</span>
+        </button>
+      </div>
+    </section>
+
     <section id="role-picker" class="role-picker" aria-labelledby="role-title">
       <div class="role-intro">
-        <span class="role-mark" aria-hidden="true">+</span>
         <p class="role-eyebrow" data-i18n="roles.welcomeEyebrow">HealthChat</p>
-        <h2 id="role-title" data-i18n="roles.title">How would you like to continue?</h2>
-        <p data-i18n="roles.subtitle">Choose the space that fits you.</p>
+        <h2 id="role-title" tabindex="-1" aria-live="off"><span id="role-title-text" aria-hidden="true" data-i18n="roles.title">How can we help today?</span></h2>
+        <p data-i18n="roles.subtitle">Pick a quick start or choose a service.</p>
       </div>
+      <p id="ai-check-status" class="ai-check-status hidden" role="status" aria-live="polite" data-i18n="ai.checking">Checking the AI assistant…</p>
+      <section class="home-quick-start" aria-labelledby="home-quick-start-title">
+        <h3 id="home-quick-start-title" data-i18n="home.quickStartTitle">Start with</h3>
+        <div class="home-quick-grid">
+          <button type="button" id="home-quick-symptom" class="home-quick-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+            <span data-i18n="home.quickSymptom">Symptoms</span>
+          </button>
+          <button type="button" id="home-quick-test" class="home-quick-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6m-5 0v6l-4.5 8.2A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-2.8L14 9V3M8.5 15h7"/></svg>
+            <span data-i18n="home.quickTest">Test result</span>
+          </button>
+          <button type="button" id="home-quick-visit" class="home-quick-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4m8-4v4M3.5 10h17M12 13v5m-2.5-2.5h5"/></svg>
+            <span data-i18n="home.quickVisit">Doctor visit</span>
+          </button>
+        </div>
+      </section>
       <div class="role-cards">
         <button type="button" id="choose-patient" class="role-card">
-          <span class="role-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+          <span class="role-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4.2a2.5 2.5 0 0 1-2-2.3z"/><path d="M10 9h4M12 7v4"/></svg></span>
           <span class="role-card-copy"><strong data-i18n="roles.patient">I’m a patient</strong></span>
           <span class="role-arrow" aria-hidden="true">→</span>
         </button>
         <button type="button" id="choose-doctor" class="role-card">
-          <span class="role-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M19 7.5A9 9 0 1 0 21 12"/></svg></span>
-          <span class="role-card-copy"><strong data-i18n="roles.doctor">I’m a doctor</strong></span>
+          <span class="role-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/></svg></span>
+          <span class="role-card-copy"><strong data-i18n="doctors.open">Find nearby doctors</strong></span>
           <span class="role-arrow" aria-hidden="true">→</span>
         </button>
       </div>
-      <p class="role-footnote" data-i18n="roles.privacy">When AI is connected, messages and files are sent to its provider for a reply. This app does not store chats. You decide whether to share a report.</p>
+      <p class="role-footnote"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5z"/><circle cx="12" cy="15" r="1"/></svg><span data-i18n="roles.privacy">Chat history stays on this device. If AI is connected, messages and files go to its provider. Reports are shared only when you choose.</span></p>
+      <button type="button" id="home-urgent-chat" class="home-urgent-chat">
+        <span class="home-urgent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+        <span class="home-urgent-copy"><strong data-i18n="roles.urgentChat">Start an urgent chat</strong></span>
+        <span class="home-urgent-arrow" aria-hidden="true">→</span>
+      </button>
     </section>
 
+    <div id="ai-offline-modal" class="modal-backdrop ai-offline-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="ai-offline-title" aria-describedby="ai-offline-message">
+      <section class="ai-offline-card">
+        <span class="ai-offline-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+        <p class="ai-offline-kicker" data-i18n="ai.statusLabel">ASSISTANT STATUS</p>
+        <h2 id="ai-offline-title" data-i18n="ai.offlineTitle">AI assistant unavailable</h2>
+        <p id="ai-offline-message" data-i18n="ai.offlineMessage">HealthChat could not reach its AI service. You can continue in demo mode, where replies are examples and not AI-generated.</p>
+        <div class="ai-offline-actions">
+          <button type="button" id="ai-offline-emergency" class="secondary-btn emergency-inline-btn" data-i18n="emergency.open">Urgent help</button>
+          <button type="button" id="ai-offline-retry" class="primary-btn" data-i18n="ai.retry">Try again</button>
+          <button type="button" id="ai-offline-continue" class="secondary-btn" data-i18n="ai.continueDemo">Continue in demo mode</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="emergency-modal" class="modal-backdrop ai-offline-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="emergency-title" aria-describedby="emergency-message">
+      <section class="ai-offline-card emergency-help-card">
+        <span class="ai-offline-icon emergency-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+        <p class="ai-offline-kicker" data-i18n="emergency.kicker">URGENT HELP</p>
+        <h2 id="emergency-title" data-i18n="emergency.title">Need urgent help?</h2>
+        <p id="emergency-message" data-i18n="emergency.message">If someone may be in immediate danger, do not wait for this chat.</p>
+        <div class="emergency-call-actions">
+          <a class="primary-btn emergency-call-btn" href="tel:141" data-i18n="emergency.callSamu">Call 141 · SAMU</a>
+          <a class="secondary-btn emergency-call-btn" href="tel:15" data-i18n="emergency.callProtection">Call 15 · Civil Protection</a>
+        </div>
+        <button type="button" class="secondary-btn emergency-close" data-close data-i18n="common.close">Close</button>
+      </section>
+    </div>
+
+    <div id="safety-check-modal" class="modal-backdrop ai-offline-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="safety-check-title" aria-describedby="safety-check-message">
+      <section class="ai-offline-card emergency-help-card safety-check-card">
+        <span class="ai-offline-icon emergency-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+        <p class="ai-offline-kicker" data-i18n="safetyCheck.kicker">SAFETY CHECK</p>
+        <h2 id="safety-check-title" data-i18n="safetyCheck.title">Are you okay?</h2>
+        <p id="safety-check-message" data-i18n="safetyCheck.message">You haven't used this chat for a minute. If you need urgent help, choose a call button.</p>
+        <p class="safety-check-note" data-i18n="safetyCheck.noAutoCall">No call is made unless you choose a number.</p>
+        <button type="button" id="safety-check-okay" class="secondary-btn safety-check-okay" data-i18n="safetyCheck.okay">I'm okay</button>
+        <div class="emergency-call-actions safety-check-calls">
+          <a class="primary-btn emergency-call-btn safety-check-call" href="tel:141" data-i18n="safetyCheck.callSamu">Call 141 · SAMU</a>
+          <a class="secondary-btn emergency-call-btn safety-check-call" href="tel:15" data-i18n="safetyCheck.callProtection">Call 15 · Civil Protection</a>
+        </div>
+      </section>
+    </div>
+
+    <div id="sources-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sources-title" aria-describedby="sources-intro">
+      <section class="modal source-modal">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-head"><h2 id="sources-title" data-i18n="sources.title">Trusted health information</h2><button type="button" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+        <div class="modal-body">
+          <p id="sources-intro" class="hint" data-i18n="sources.intro">Use these independent sources to read more. HealthChat does not browse them to verify each chat answer.</p>
+          <p class="source-transparency" data-i18n="sources.notUsed">These links are general references, not citations for the answer above. Always check the page itself for its review date.</p>
+          <div class="source-cards">
+            <a class="source-card" id="source-who" href="https://www.who.int/health-topics/" target="_blank" rel="noopener noreferrer"><span class="source-org">World Health Organization</span><strong data-i18n="sources.who">WHO health topics</strong><span data-i18n="sources.whoHint">Health topics and public health information.</span><span class="source-open" data-i18n="sources.open">Open source ↗</span></a>
+            <a class="source-card" id="source-medline" href="https://medlineplus.gov/healthtopics.html" target="_blank" rel="noopener noreferrer"><span class="source-org">U.S. National Library of Medicine</span><strong data-i18n="sources.medline">MedlinePlus health topics</strong><span data-i18n="sources.medlineHint">Patient-friendly information across many health topics.</span><span class="source-open" data-i18n="sources.open">Open source ↗</span></a>
+            <a class="source-card" id="source-arabic" href="https://medlineplus.gov/languages/arabic.html" target="_blank" rel="noopener noreferrer"><span class="source-org">U.S. National Library of Medicine</span><strong data-i18n="sources.arabic">MedlinePlus in Arabic</strong><span data-i18n="sources.arabicHint">Arabic health information and translated materials.</span><span class="source-open" data-i18n="sources.open">Open source ↗</span></a>
+            <a class="source-card" id="source-morocco" href="https://www.sante.gov.ma/urgences/Pages/default.aspx" target="_blank" rel="noopener noreferrer"><span class="source-org" data-i18n="sources.moroccoOrg">Morocco Ministry of Health</span><strong data-i18n="sources.morocco">Emergency information</strong><span data-i18n="sources.moroccoHint">Official emergency service information for Morocco.</span><span class="source-open" data-i18n="sources.open">Open source ↗</span></a>
+          </div>
+          <p class="source-link-date" data-i18n="sources.checked">Source links checked November 11, 2026.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="reminder-banner" class="reminder-banner hidden" role="status" aria-live="polite">
+      <span class="reminder-banner-icon" aria-hidden="true">◷</span><p id="reminder-banner-text"></p>
+      <button type="button" id="reminder-banner-dismiss" class="secondary-btn" data-i18n="reminder.done">Done</button>
+    </div>
+
     <div id="patient-workspace" class="workspace hidden">
-    <div id="app-disclaimer" class="disclaimer" role="note" data-i18n="app.disclaimer">
-      This assistant gives general information only. It is not a doctor and cannot
-      diagnose or treat. In an emergency, contact your local emergency services.
+    <div id="app-disclaimer" class="disclaimer floating-disclaimer hidden" role="dialog" aria-modal="false" aria-labelledby="disclaimer-copy">
+      <p id="disclaimer-copy" data-i18n="app.disclaimer">This assistant gives general information only. It is not a doctor and cannot diagnose or treat. In an emergency, contact your local emergency services.</p>
+      <button type="button" id="disclaimer-agree" class="disclaimer-agree" data-i18n="app.disclaimerAgree">I understand and agree</button>
     </div>
 
     <nav id="patient-toolbar" class="toolbar" aria-label="Tools" data-i18n-aria-label="tools.label">
-      <button type="button" id="btn-doctors" class="tool-btn">
-        <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7v7M7 10.5h7"/></svg></span>
-        <span data-i18n="doctors.open">Find a doctor</span>
+      <button type="button" id="btn-emergency-help" class="tool-btn emergency-tool">
+        <span class="tool-icon emergency-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+        <span data-i18n="emergency.open">Urgent help</span>
+      </button>
+      <button type="button" id="btn-reminder" class="tool-btn reminder-tool">
+        <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6"/></svg></span>
+        <span data-i18n="reminder.open">Set a reminder</span>
       </button>
       <button type="button" id="btn-report" class="tool-btn hidden">
         <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6Zm-1 7V3.5L18.5 9H13Zm4 9H7v-2h10v2Zm0-4H7v-2h10v2Z"/></svg></span>
@@ -91,8 +224,16 @@
       <span></span><span></span><span></span>
     </div>
 
-    <div id="attach-tray" class="attach-tray hidden" aria-live="polite"></div>
-    <div id="attach-note" class="attach-note hidden" aria-live="polite"></div>
+     <div id="attach-tray" class="attach-tray hidden" aria-live="polite"></div>
+     <div id="attach-note" class="attach-note hidden" aria-live="polite"></div>
+     <div id="message-edit-banner" class="message-edit-banner hidden" role="status" aria-live="polite">
+       <div class="message-edit-copy">
+         <strong data-i18n="chat.editingMessage">Editing your message</strong>
+         <small data-i18n="chat.editingHint">Send to replace this message and its later replies.</small>
+         <span id="message-edit-error" class="message-edit-error"></span>
+       </div>
+       <button type="button" id="message-edit-cancel" class="message-edit-cancel" data-i18n="chat.cancelEdit">Cancel</button>
+     </div>
 
     <form id="chat-form" class="input-bar" autocomplete="off">
       <div class="composer-attachments">
@@ -108,28 +249,88 @@
         <textarea
           id="message"
           rows="1"
+          inputmode="text"
+          enterkeyhint="send"
+          autocapitalize="sentences"
+          spellcheck="true"
           placeholder="Type your question..."
           aria-label="Your message"
           data-i18n-placeholder="chat.placeholder"
           data-i18n-aria-label="chat.message"
         ></textarea>
-        <select id="voice-lang" class="voice-lang hidden" aria-label="Voice language" title="Voice language" data-i18n-aria-label="chat.voiceLanguage" data-i18n-title="chat.voiceLanguage">
-          <option value="fr-FR">FR</option>
-          <option value="ar-MA">AR</option>
-          <option value="en-US">EN</option>
-        </select>
-        <button type="button" id="btn-mic" class="icon-btn" aria-label="Speak your message" aria-pressed="false" title="Speak your message" data-i18n-aria-label="chat.speak" data-i18n-title="chat.speak"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2Z"/></svg></button>
+        <button type="button" id="btn-voice-input" class="voice-input-btn hidden" aria-label="Speak your question" title="Speak your question" data-i18n-aria-label="voice.button" data-i18n-title="voice.button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0m7 7v3m-4 0h8"/></svg></button>
       </div>
       <button type="submit" id="send" aria-label="Send" data-i18n-aria-label="chat.send"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/></svg></button>
     </form>
+    <p id="voice-status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
     <section id="doctor-workspace" class="doctor-workspace hidden" aria-labelledby="doctor-workspace-title">
       <div class="doctor-topline">
-        <div class="doctor-title-group"><span class="space-indicator doctor-space-indicator" role="img" data-i18n-aria-label="roles.doctorSpace" data-i18n-title="roles.doctorSpace" title="Doctor space"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v5a4 4 0 0 0 8 0V3M4 3h4m4 0h4m-6 9v1a6 6 0 0 0 12 0v-1"/><circle cx="20" cy="10" r="2"/></svg></span><div><h2 id="doctor-workspace-title" data-i18n="roles.doctorDashboard">Doctor space</h2></div></div>
+        <div class="doctor-title-group"><span class="space-indicator doctor-space-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/></svg></span><div><h2 id="doctor-workspace-title" data-i18n="doctors.title">Find a doctor in Souss-Massa</h2></div></div>
       </div>
-      <p class="doctor-intro" data-i18n="roles.doctorIntro">Patients can share a pre-consultation report with you directly using their chosen app.</p>
-      <div class="doctor-info-card"><span class="doctor-info-icon" aria-hidden="true">✓</span><p data-i18n="roles.doctorReports">This demo does not receive or store reports. A patient shares their report directly with you.</p></div>
+      <p class="doctor-intro" data-i18n="roles.doctorIntro">Search doctors and clinics in Agadir, Inezgane, and Ait Melloul.</p>
+      <div class="doctor-directory-tabs" role="tablist" aria-label="Doctor directory sections" data-i18n-aria-label="doctors.sections">
+        <button type="button" class="doctor-directory-tab is-active" id="doctor-tab-practitioners" role="tab" aria-selected="true" aria-controls="doctor-directory-panel" data-doctor-category="doctors" data-i18n="doctors.tabDoctors">Doctors</button>
+        <button type="button" class="doctor-directory-tab" id="doctor-tab-chu" role="tab" aria-selected="false" aria-controls="doctor-directory-panel" data-doctor-category="chu" data-i18n="doctors.tabChu">CHU doctors</button>
+        <button type="button" class="doctor-directory-tab" id="doctor-tab-schools" role="tab" aria-selected="false" aria-controls="doctor-schools-panel" data-doctor-category="schools" data-i18n="doctors.tabSchools">Study medicine</button>
+      </div>
+      <div class="doctor-directory-body">
+        <div id="doctor-directory-panel" role="tabpanel" aria-labelledby="doctor-tab-practitioners">
+        <article id="doctor-chu-info" class="doctor-chu-info hidden">
+          <div>
+            <h3 data-i18n="doctors.chuTitle">CHU Souss-Massa</h3>
+            <p data-i18n="doctors.chuAddress">Route nationale N°1, BP 56, Agadir</p>
+          </div>
+          <a class="doctor-call-btn" href="tel:+212528820040"><span data-i18n="doctors.callHospital">Call hospital switchboard</span><span dir="ltr">+212 528 82 00 40</span></a>
+          <a class="doctor-source-link" href="https://chusm.ma/?page_id=7236" target="_blank" rel="noopener noreferrer" data-i18n="doctors.chuDirectory">Official CHU directory</a>
+        </article>
+        <label class="sr-only" for="doctor-search-input" data-i18n="doctors.searchLabel">Search by name, specialty, or address</label>
+        <input id="doctor-search-input" class="doctor-search-input" type="search" placeholder="Search doctors..." data-i18n-placeholder="doctors.searchPlaceholder" autocomplete="off" />
+        <div class="doctor-filter-row">
+          <label class="sr-only" for="doctor-specialty-filter" data-i18n="doctors.filterLabel">Filter by specialty</label>
+          <select id="doctor-specialty-filter" class="doctor-specialty-filter" aria-label="Filter by specialty" data-i18n-aria-label="doctors.filterLabel">
+            <option value="all" data-i18n="doctors.allSpecialties">All specialties</option>
+            <option value="general" data-i18n="doctors.specialty.general">General practitioner</option>
+            <option value="cardiology" data-i18n="doctors.specialty.cardiology">Cardiologist</option>
+            <option value="pediatrics" data-i18n="doctors.specialty.pediatrics">Pediatrician</option>
+            <option value="gynecology" data-i18n="doctors.specialty.gynecology">Gynecologist</option>
+            <option value="ophthalmology" data-i18n="doctors.specialty.ophthalmology">Ophthalmologist</option>
+            <option value="pneumology" data-i18n="doctors.specialty.pneumology">Pulmonologist</option>
+            <option value="infectious" data-i18n="doctors.specialty.infectious">Infectious disease specialist</option>
+            <option value="endocrinology" data-i18n="doctors.specialty.endocrinology">Endocrinologist</option>
+            <option value="surgery" data-i18n="doctors.specialty.surgery">General surgeon</option>
+            <option value="vascularSurgery" data-i18n="doctors.specialty.vascularSurgery">Vascular surgeon</option>
+          </select>
+          <label class="sr-only" for="doctor-city-filter" data-i18n="doctors.cityFilterLabel">Filter by city</label>
+          <select id="doctor-city-filter" class="doctor-specialty-filter" aria-label="Filter by city" data-i18n-aria-label="doctors.cityFilterLabel">
+            <option value="all" data-i18n="doctors.allAreas">All areas</option>
+            <option value="agadir" data-i18n="doctors.area.agadir">Agadir</option>
+            <option value="inezgane" data-i18n="doctors.area.inezgane">Inezgane</option>
+            <option value="aitMelloul" data-i18n="doctors.area.aitMelloul">Ait Melloul</option>
+            <option value="lqliaa" data-i18n="doctors.area.lqliaa">Lqliâa and nearby</option>
+            <option value="biougra" data-i18n="doctors.area.biougra">Biougra</option>
+            <option value="taroudant" data-i18n="doctors.area.taroudant">Taroudant</option>
+            <option value="marrakech" data-i18n="doctors.area.marrakech">Marrakech</option>
+          </select>
+        </div>
+        <p id="doctor-result-count" class="doctor-result-count" aria-live="polite"></p>
+        <div id="doctor-results" class="doctor-results" aria-live="polite"></div>
+        <nav id="doctor-pagination" class="doctor-pagination hidden" aria-label="Doctor pages" data-i18n-aria-label="doctors.pagination">
+          <button type="button" id="doctor-page-prev" class="doctor-page-button" data-i18n="doctors.previousPage">Previous</button>
+          <span id="doctor-page-status" class="doctor-page-status" aria-live="polite"></span>
+          <button type="button" id="doctor-page-next" class="doctor-page-button" data-i18n="doctors.nextPage">Next</button>
+        </nav>
+        <p class="doctor-source-note" data-i18n="doctors.sourceNote">Public directory listings. Details can change; call to confirm before visiting. This list is informational and does not recommend a doctor.</p>
+        <a class="doctor-full-directory" href="https://www.marocmedecin.com/medecin/agadir" target="_blank" rel="noopener noreferrer" data-i18n="doctors.fullDirectory">Browse the full Agadir directory</a>
+        <p class="doctor-updated" data-i18n="doctors.updated">Listings checked November 10, 2026</p>
+        </div>
+        <section id="doctor-schools-panel" class="doctor-schools-panel hidden" role="tabpanel" aria-labelledby="doctor-tab-schools">
+          <h3 class="doctor-schools-heading" data-i18n="doctors.schoolsHeading">Where to study medicine in Agadir</h3>
+          <p class="doctor-schools-intro" data-i18n="doctors.schoolsIntro">Explore official university information and contact each admissions office for current programs and requirements.</p>
+          <div id="doctor-schools" class="doctor-schools-grid"></div>
+        </section>
+      </div>
     </section>
   </div>
 
@@ -150,6 +351,8 @@
           <input id="pf-name" type="text" placeholder="Your name (optional)" aria-label="Name" data-i18n-placeholder="report.namePlaceholder" data-i18n-aria-label="report.name" maxlength="80" />
           <input id="pf-age" type="text" placeholder="Age (optional)" aria-label="Age" data-i18n-placeholder="report.agePlaceholder" data-i18n-aria-label="report.age" maxlength="10" />
         </div>
+        <label class="report-notes-field" for="report-summary-edit"><span data-i18n="report.editSummary">Review and edit the summary before sharing</span><textarea id="report-summary-edit" rows="3" maxlength="600" placeholder="The main point of this report" data-i18n-placeholder="report.editSummaryHint"></textarea></label>
+        <label class="report-notes-field" for="report-notes"><span data-i18n="report.myNote">Your note for the doctor (optional)</span><textarea id="report-notes" rows="3" maxlength="1200" placeholder="Add anything you want to clarify" data-i18n-placeholder="report.myNoteHint"></textarea></label>
         <section id="report-send-panel" class="report-send-panel hidden">
           <div class="report-send-heading"><h3 data-i18n="report.shareTitle">Share your report</h3><p data-i18n="report.shareHint">Choose an app, then select your doctor as the recipient.</p></div>
           <label class="report-consent"><input type="checkbox" id="rp-consent" /><span data-i18n="report.consent">I agree to share this report using my chosen app.</span></label>
@@ -160,7 +363,7 @@
       <div class="modal-actions hidden" id="report-actions">
         <button type="button" id="rp-copy" class="secondary-btn" data-i18n="report.copy">Copy</button>
         <button type="button" id="rp-print" class="secondary-btn" data-i18n="report.savePdf">Save as PDF</button>
-        <button type="button" id="rp-share" class="secondary-btn hidden" data-i18n="report.share">Share</button>
+        <button type="button" id="rp-share" class="secondary-btn" data-i18n="report.share">Share PDF</button>
         <button type="button" id="rp-email" class="secondary-btn" data-i18n="report.email">Email</button>
         <button type="button" id="rp-whatsapp" class="secondary-btn" data-i18n="report.whatsapp">WhatsApp</button>
         <button type="button" id="rp-refresh" class="secondary-btn" data-i18n="report.update">Update</button>
@@ -177,6 +380,22 @@
         <button type="button" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button>
       </div>
       <div class="modal-body settings-body">
+        <label class="settings-field" for="settings-interface-mode">
+          <span data-i18n="settings.interfaceMode">Interface</span>
+            <select id="settings-interface-mode" aria-label="Interface" data-i18n-aria-label="settings.interfaceMode">
+            <option value="normal" data-i18n="settings.normalMode">Normal</option>
+            <option value="easy" data-i18n="settings.easyMode">Easy mode · larger text and buttons</option>
+          </select>
+        </label>
+        <p class="settings-accessibility-hint" data-i18n="settings.easyModeHint">Easy mode uses larger text, bigger controls, and a simpler layout.</p>
+        <label class="settings-field" for="settings-theme">
+          <span data-i18n="settings.appearance">Color theme</span>
+          <select id="settings-theme" aria-label="Color theme" data-i18n-aria-label="settings.appearance">
+            <option value="light" data-i18n="theme.light">Light</option>
+            <option value="dark" data-i18n="theme.dark">Dark</option>
+          </select>
+        </label>
+        <p class="settings-accessibility-hint" data-i18n="settings.appearanceHint">Choose a color style that feels comfortable.</p>
         <label class="settings-field" for="settings-font-size">
           <span data-i18n="settings.fontSize">Text size</span>
           <select id="settings-font-size" aria-label="Text size" data-i18n-aria-label="settings.fontSize">
@@ -196,48 +415,38 @@
             <span class="switch-track" aria-hidden="true"></span>
           </label>
         </section>
+        <section class="settings-privacy-card" aria-labelledby="privacy-title">
+          <h3 id="privacy-title" data-i18n="privacy.title">Your data</h3>
+          <p data-i18n="privacy.notice">Chat history, profile, and reminders stay on this device. Messages and attachments are sent to the AI provider only when you send them. Reports are shared only when you choose.</p>
+          <button type="button" id="privacy-clear-data" class="secondary-btn" data-i18n="privacy.clearData">Clear saved chats, profile, and reminders</button>
+          <p id="privacy-status" class="privacy-status" role="status" aria-live="polite"></p>
+        </section>
+        <button type="button" id="btn-sources" class="secondary-btn sources-open-btn" data-i18n="sources.title">Trusted health information</button>
       </div>
     </div>
   </div>
 
-  <!-- Agadir doctor directory -->
-  <div id="doctor-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="doctor-title">
-    <div class="modal doctor-modal">
+  <div id="reminder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reminder-title">
+    <section class="modal reminder-modal">
       <div class="modal-handle" aria-hidden="true"></div>
-      <div class="modal-head">
-        <div>
-          <h2 id="doctor-title" data-i18n="doctors.title">Find a doctor in Agadir</h2>
-          <p class="doctor-modal-subtitle" data-i18n="doctors.region">Souss-Massa, Morocco</p>
-        </div>
-        <button type="button" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button>
+      <div class="modal-head"><h2 id="reminder-title" data-i18n="reminder.title">Follow-up reminder</h2><button type="button" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <div class="modal-body">
+        <p class="hint" data-i18n="reminder.hint">Saved on this device. Allow notifications to get a phone alert at the scheduled time. In a browser, alerts work only while this page stays open.</p>
+        <label class="settings-field" for="reminder-note"><span data-i18n="reminder.what">What should you remember?</span><input id="reminder-note" type="text" maxlength="120" placeholder="Check symptoms or contact a clinician" data-i18n-placeholder="reminder.placeholder" /></label>
+        <label class="settings-field" for="reminder-time"><span data-i18n="reminder.when">When?</span><input id="reminder-time" type="datetime-local" required /></label>
+        <p id="reminder-status" class="privacy-status" role="status" aria-live="polite"></p>
       </div>
-      <div class="modal-body doctor-directory-body">
-        <label class="sr-only" for="doctor-search-input" data-i18n="doctors.searchLabel">Search by name, specialty, or address</label>
-        <input id="doctor-search-input" class="doctor-search-input" type="search" placeholder="Search doctors..." data-i18n-placeholder="doctors.searchPlaceholder" autocomplete="off" />
-        <label class="sr-only" for="doctor-specialty-filter" data-i18n="doctors.filterLabel">Filter by specialty</label>
-        <select id="doctor-specialty-filter" class="doctor-specialty-filter" aria-label="Filter by specialty" data-i18n-aria-label="doctors.filterLabel">
-          <option value="all" data-i18n="doctors.allSpecialties">All specialties</option>
-          <option value="general" data-i18n="doctors.specialty.general">General practitioner</option>
-          <option value="cardiology" data-i18n="doctors.specialty.cardiology">Cardiologist</option>
-          <option value="pediatrics" data-i18n="doctors.specialty.pediatrics">Pediatrician</option>
-          <option value="gynecology" data-i18n="doctors.specialty.gynecology">Gynecologist</option>
-          <option value="ophthalmology" data-i18n="doctors.specialty.ophthalmology">Ophthalmologist</option>
-          <option value="vascularSurgery" data-i18n="doctors.specialty.vascularSurgery">Vascular surgeon</option>
-        </select>
-        <label class="sr-only" for="doctor-city-filter" data-i18n="doctors.cityFilterLabel">Filter by city</label>
-        <select id="doctor-city-filter" class="doctor-specialty-filter" aria-label="Filter by city" data-i18n-aria-label="doctors.cityFilterLabel">
-          <option value="all" data-i18n="doctors.allAreas">All areas</option>
-          <option value="agadir" data-i18n="doctors.area.agadir">Agadir</option>
-          <option value="inezgane" data-i18n="doctors.area.inezgane">Inezgane</option>
-          <option value="aitMelloul" data-i18n="doctors.area.aitMelloul">Ait Melloul</option>
-        </select>
-        <p id="doctor-result-count" class="doctor-result-count" aria-live="polite"></p>
-        <div id="doctor-results" class="doctor-results" aria-live="polite"></div>
-        <p class="doctor-source-note" data-i18n="doctors.sourceNote">Public directory listings. Details can change; call to confirm before visiting. This list is informational and does not recommend a doctor.</p>
-        <a class="doctor-full-directory" href="https://www.marocmedecin.com/medecin/agadir" target="_blank" rel="noopener noreferrer" data-i18n="doctors.fullDirectory">Browse the full Agadir directory</a>
-        <p class="doctor-updated" data-i18n="doctors.updated">Listings checked November 10, 2026</p>
-      </div>
-    </div>
+      <div class="modal-actions reminder-actions"><button type="button" id="reminder-clear" class="secondary-btn hidden" data-i18n="reminder.clear">Remove reminder</button><button type="button" id="reminder-save" class="primary-btn" data-i18n="reminder.save">Save reminder</button></div>
+    </section>
+  </div>
+
+  <div id="voice-consent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voice-consent-title" aria-describedby="voice-consent-copy">
+    <section class="modal voice-consent-modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-head"><h2 id="voice-consent-title" data-i18n="voice.consentTitle">Use voice typing?</h2><button type="button" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <div class="modal-body"><p id="voice-consent-copy" class="hint" data-i18n="voice.consentCopy">Your browser may send audio to its speech service to create a transcript. HealthChat does not save the audio. Nothing is sent to the chat until you press Send.</p></div>
+      <div class="modal-actions"><button type="button" id="voice-consent-cancel" class="secondary-btn" data-i18n="common.cancel">Cancel</button><button type="button" id="voice-consent-allow" class="primary-btn" data-i18n="voice.allow">Continue to voice typing</button></div>
+    </section>
   </div>
 
   <!-- Basic patient profile, saved locally and kept out of chat messages. -->
@@ -246,8 +455,8 @@
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <div>
-          <h2 id="profile-title" data-i18n="profile.title">Your profile</h2>
-          <p class="profile-modal-subtitle" data-i18n="profile.subtitle">Manage your basic profile details.</p>
+        <h2 id="profile-title" data-i18n="profile.title">Your profile</h2>
+          <p id="profile-subtitle" class="profile-modal-subtitle" data-i18n="profile.subtitle">Manage your basic profile details.</p>
         </div>
         <button type="button" id="profile-close" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button>
       </div>
@@ -263,24 +472,48 @@
             <span class="profile-photo-title" data-i18n="profile.picture">Profile picture</span>
             <small data-i18n="profile.pictureHint">Optional. Choose a photo from this device.</small>
             <div class="profile-photo-actions">
-              <label class="secondary-btn profile-photo-picker" for="profile-picture-input" data-i18n="profile.choosePicture">Choose photo</label>
+              <button type="button" id="profile-photo-pick" class="secondary-btn profile-photo-picker" data-i18n="profile.choosePicture">Choose from gallery</button>
               <input id="profile-picture-input" type="file" accept="image/*" hidden />
+              <button type="button" id="profile-photo-edit" class="secondary-btn hidden" data-i18n="profile.editCrop">Adjust crop</button>
               <button type="button" id="profile-photo-remove" class="secondary-btn hidden" data-i18n="profile.removePicture">Remove photo</button>
             </div>
           </div>
         </div>
+        <section id="profile-crop-editor" class="profile-crop-editor hidden" aria-label="Crop profile photo" data-i18n-aria-label="profile.cropTitle">
+          <div class="profile-crop-heading">
+            <h3 data-i18n="profile.cropTitle">Adjust your photo</h3>
+            <p data-i18n="profile.cropHint">Drag to reposition, then adjust the zoom.</p>
+          </div>
+          <div id="profile-crop-viewport" class="profile-crop-viewport" aria-label="Photo crop preview" data-i18n-aria-label="profile.cropPreview">
+            <img id="profile-crop-image" alt="" draggable="false" />
+          </div>
+          <label class="profile-crop-zoom" for="profile-crop-zoom">
+            <span data-i18n="profile.zoom">Zoom</span>
+            <input id="profile-crop-zoom" type="range" min="1" max="3" step="0.01" value="1" />
+            <output id="profile-crop-zoom-value" for="profile-crop-zoom">100%</output>
+          </label>
+          <div class="profile-crop-actions">
+            <button type="button" id="profile-crop-cancel" class="secondary-btn" data-i18n="common.cancel">Cancel</button>
+            <button type="button" id="profile-crop-apply" class="primary-btn" data-i18n="profile.applyCrop">Use this photo</button>
+          </div>
+        </section>
         <label class="profile-field" for="profile-name">
           <span data-i18n="profile.name">Name</span>
           <input id="profile-name" name="name" type="text" maxlength="100" autocomplete="name" required />
         </label>
         <div class="profile-demographics">
-          <label class="profile-field" for="profile-age">
-            <span data-i18n="profile.age">Age</span>
-            <input id="profile-age" name="age" type="number" min="0" max="130" inputmode="numeric" required />
+          <label class="profile-field" for="profile-dob">
+            <span data-i18n="profile.dateOfBirth">Date of birth</span>
+            <input id="profile-dob" name="dateOfBirth" type="date" min="1900-01-01" required />
+            <small data-i18n="profile.adultOnly">Patients must be at least 18 years old.</small>
           </label>
           <label class="profile-field" for="profile-sex">
             <span data-i18n="profile.sex">Sex</span>
-            <input id="profile-sex" name="sex" type="text" maxlength="80" required />
+            <select id="profile-sex" name="sex" required>
+              <option value="" data-i18n="profile.chooseSex">Choose one</option>
+              <option value="male" data-i18n="profile.male">Male</option>
+              <option value="female" data-i18n="profile.female">Female</option>
+            </select>
           </label>
         </div>
         <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
@@ -288,18 +521,27 @@
           <button type="button" id="profile-clear" class="secondary-btn hidden" data-i18n="profile.clear">Clear saved profile</button>
           <button type="submit" id="profile-save" class="primary-btn" data-i18n="profile.save">Save profile</button>
         </div>
+        <section class="profile-history-section" aria-labelledby="history-title">
+          <div class="profile-history-head">
+            <div>
+              <h3 id="history-title" data-i18n="history.title">Chat history</h3>
+              <p class="history-subtitle" data-i18n="history.subtitle">Saved on this device only.</p>
+            </div>
+            <button type="button" id="history-new" class="secondary-btn" data-i18n="history.newChat">New chat</button>
+          </div>
+          <div class="history-tools">
+            <p class="history-privacy" data-i18n="history.privacy">Your chats are stored on this device. Clear them whenever you want.</p>
+            <button type="button" id="history-clear" class="secondary-btn hidden" data-i18n="history.clear">Clear history</button>
+          </div>
+          <p id="history-empty" class="history-empty" data-i18n="history.empty">No saved chats yet.</p>
+          <div id="history-list" class="history-list" aria-live="polite"></div>
+        </section>
       </form>
     </div>
   </div>
 
-  <script src="api-config.js?v=backend-config-2"></script>
-  <script src="i18n.js?v=backend-config-1"></script>
-  <script src="script.js?v=backend-config-1"></script>
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden />
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
-
-  <script src="doctors.js?v=regional-directory-3"></script>
-  <script src="features.js?v=backend-config-1"></script>
-  <script src="media.js?v=compact-composer-dark-maps-removed-2"></script>
+  <script src="native-bootstrap.js?v=web-wrapper-2"></script>
 </body>
 </html>

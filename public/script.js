@@ -16,7 +16,10 @@ const API_BASE_URL = String(window.HEALTHCHAT_API_BASE_URL || "")
   .trim()
   .replace(/\/+$/, "");
 window.HealthChatApi = {
-  backendConfigured: Boolean(API_BASE_URL),
+  // A browser-hosted app can use same-origin API routes. Native packages need
+  // an explicitly configured public backend URL.
+  backendConfigured: Boolean(API_BASE_URL) || !IS_NATIVE_APP,
+  aiReady: false,
   endpoint(path) {
     if (API_BASE_URL) return API_BASE_URL + (path.startsWith("/") ? path : "/" + path);
     return IS_NATIVE_APP ? "" : path;
@@ -27,16 +30,17 @@ const API_URL = window.HealthChatApi.endpoint("/api/chat");
 const chatEl = document.getElementById("chat");
 const formEl = document.getElementById("chat-form");
 const inputEl = document.getElementById("message");
+const messageEditBanner = document.getElementById("message-edit-banner");
+const messageEditError = document.getElementById("message-edit-error");
 const sendBtn = document.getElementById("send");
+const attachTrayEl = document.getElementById("attach-tray");
 const typingEl = document.getElementById("typing");
 const loadingControls = [
   inputEl,
   sendBtn,
   document.getElementById("btn-attach"),
   document.getElementById("btn-add-file"),
-  document.getElementById("btn-camera"),
-  document.getElementById("btn-mic"),
-  document.getElementById("voice-lang")
+  document.getElementById("btn-camera")
 ].filter(Boolean);
 const t = (key, values) => window.HealthChatI18n.t(key, values);
 const getLanguage = () => window.HealthChatI18n.getLanguage();
@@ -54,6 +58,12 @@ chatEl.addEventListener("scroll", () => {
 const chatHistory = [];
 let isSending = false;
 let reportWasAvailable = false;
+const savedChatsKey = "healthchatConversationHistory";
+const maxSavedChats = 24;
+const maxSavedMessagesPerChat = 50;
+const maxSavedMessageLength = 1400;
+let activeConversationId = null;
+let pendingMessageEdit = null;
 
 function updateReportAvailability() {
   const hasPatientMessage = chatHistory.some((message) => message.role === "user" && message.content.trim());
@@ -68,19 +78,211 @@ function updateReportAvailability() {
   reportWasAvailable = available;
 }
 
+function syncPhoneViewportHeight() {
+  const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (Number.isFinite(height) && height > 0) {
+    document.documentElement.style.setProperty("--app-viewport-height", `${Math.round(height)}px`);
+  }
+}
+syncPhoneViewportHeight();
+window.addEventListener("resize", syncPhoneViewportHeight, { passive: true });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncPhoneViewportHeight, { passive: true });
+  window.visualViewport.addEventListener("scroll", syncPhoneViewportHeight, { passive: true });
+}
+inputEl.addEventListener("focus", () => {
+  window.requestAnimationFrame(() => {
+    chatEl.scrollTop = chatEl.scrollHeight;
+  });
+});
+
+function readSavedChats() {
+  try {
+    const data = JSON.parse(localStorage.getItem(savedChatsKey) || "[]");
+    if (!Array.isArray(data)) return [];
+    return data.filter((chat) => chat && typeof chat.id === "string" && Array.isArray(chat.messages));
+  } catch (_) {
+    return [];
+  }
+}
+
+function notifyChatHistoryChanged() {
+  window.dispatchEvent(new CustomEvent("healthchat:historychange", {
+    detail: { conversations: readSavedChats() }
+  }));
+}
+
+function notifyConversationChanged() {
+  window.dispatchEvent(new CustomEvent("healthchat:conversationchange", {
+    detail: {
+      id: activeConversationId,
+      hasMessages: chatHistory.some((message) => message.role === "user")
+    }
+  }));
+}
+
+function cancelPendingMessageEdit(restoreDraft = false) {
+  if (!pendingMessageEdit) return;
+  const previousDraft = pendingMessageEdit.previousDraft;
+  pendingMessageEdit = null;
+  messageEditBanner.classList.add("hidden");
+  messageEditError.textContent = "";
+  if (restoreDraft) {
+    inputEl.value = previousDraft;
+    inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
+document.getElementById("message-edit-cancel").addEventListener("click", () => {
+  cancelPendingMessageEdit(true);
+  inputEl.focus({ preventScroll: true });
+});
+window.addEventListener("healthchat:workspacechange", (event) => {
+  if (event.detail?.role !== "patient") cancelPendingMessageEdit(true);
+});
+
+function persistCurrentConversation() {
+  const messages = chatHistory.slice(-maxSavedMessagesPerChat)
+    .filter((message) => message && ["user", "assistant", "notice"].includes(message.role))
+    .map((message) => ({
+      role: message.role,
+      content: String(message.content || "").slice(0, maxSavedMessageLength),
+      ...(message.role === "user" ? { displayContent: String(message.displayContent ?? message.content ?? "").slice(0, maxSavedMessageLength) } : {}),
+      ...(message.role === "notice" ? { displayType: "emergency" } : {})
+    }));
+  if (!messages.some((message) => message.role === "user")) return;
+
+  const firstPatientMessage = chatHistory.find((message) => message.role === "user");
+  const title = String(firstPatientMessage && firstPatientMessage.content || "")
+    .split(/\r?\n/)[0]
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 88);
+  const id = activeConversationId || "hc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  const conversations = readSavedChats().filter((conversation) => conversation.id !== id);
+  conversations.unshift({
+    id,
+    title,
+    updatedAt: new Date().toISOString(),
+    messages
+  });
+  activeConversationId = id;
+
+  try {
+    localStorage.setItem(savedChatsKey, JSON.stringify(conversations.slice(0, maxSavedChats)));
+  } catch (_) {
+    // Chat remains usable for this session if local storage is unavailable or full.
+  }
+  notifyChatHistoryChanged();
+  notifyConversationChanged();
+}
+
+function resetChatView() {
+  cancelPendingMessageEdit(false);
+  inputEl.value = "";
+  resizeMessageInput();
+  chatHistory.splice(0, chatHistory.length);
+  chatEl.replaceChildren();
+  reportWasAvailable = false;
+  addWelcomeMessage();
+  updateReportAvailability();
+  notifyConversationChanged();
+}
+
+function openSavedConversation(id) {
+  if (isSending) return false;
+  cancelPendingMessageEdit(false);
+  inputEl.value = "";
+  resizeMessageInput();
+  const conversation = readSavedChats().find((item) => item.id === id);
+  if (!conversation) return false;
+  persistCurrentConversation();
+  const latest = readSavedChats().find((item) => item.id === id) || conversation;
+  activeConversationId = latest.id;
+  chatHistory.splice(0, chatHistory.length, ...latest.messages
+    .filter((message) => message && ["user", "assistant", "notice"].includes(message.role))
+    .map((message) => ({
+      role: message.role,
+      content: String(message.content || ""),
+      ...(typeof message.displayContent === "string" ? { displayContent: message.displayContent } : {}),
+      ...(message.role === "notice" ? { displayType: "emergency" } : {})
+    })));
+  chatEl.replaceChildren();
+  if (chatHistory.length) {
+    chatHistory.forEach((message, index) => {
+      const type = message.role === "user" ? "user" : message.role === "notice" ? "emergency" : "bot";
+      addMessage(message.role === "user" ? (message.displayContent ?? message.content) : message.content, type, null, { messageIndex: index });
+    });
+  } else {
+    activeConversationId = null;
+    addWelcomeMessage();
+  }
+  reportWasAvailable = false;
+  updateReportAvailability();
+  notifyConversationChanged();
+  return true;
+}
+
+function startNewConversation() {
+  if (isSending) return false;
+  persistCurrentConversation();
+  activeConversationId = null;
+  inputEl.value = "";
+  resizeMessageInput();
+  resetChatView();
+  inputEl.focus({ preventScroll: true });
+  return true;
+}
+
+function deleteSavedConversation(id) {
+  const remaining = readSavedChats().filter((conversation) => conversation.id !== id);
+  try {
+    localStorage.setItem(savedChatsKey, JSON.stringify(remaining));
+  } catch (_) {
+    return false;
+  }
+  if (activeConversationId === id) {
+    activeConversationId = null;
+    resetChatView();
+  }
+  notifyChatHistoryChanged();
+  return true;
+}
+
+function clearSavedConversations() {
+  try {
+    localStorage.removeItem(savedChatsKey);
+  } catch (_) {
+    return false;
+  }
+  activeConversationId = null;
+  inputEl.value = "";
+  resizeMessageInput();
+  resetChatView();
+  notifyChatHistoryChanged();
+  return true;
+}
+
 // Words that trigger an emergency warning instead of a normal reply
 const EMERGENCY_KEYWORDS = [
   // English
-  "chest pain", "can't breathe", "cannot breathe", "difficulty breathing",
-  "overdose", "suicide", "kill myself", "want to die", "severe bleeding",
-  "unconscious", "stroke", "seizure", "heart attack", "poisoned",
+  "chest pain", "can't breathe", "cannot breathe", "difficulty breathing", "trouble breathing",
+  "overdose", "kill myself", "want to die", "thinking about suicide", "severe bleeding",
+  "unconscious", "passed out", "stroke", "seizure", "heart attack", "poisoned",
+  "severe allergic reaction", "throat swelling", "tongue swelling", "anaphylaxis",
+  "face drooping", "one-sided weakness", "slurred speech", "unresponsive", "not waking up",
+  "bleeding won't stop", "vomiting blood",
   // French
-  "douleur thoracique", "douleur dans la poitrine", "je n'arrive pas a respirer",
-  "suicide", "me tuer", "envie de mourir", "hemorragie", "inconscient",
-  "crise cardiaque", "avc", "surdose",
+  "douleur thoracique", "douleur dans la poitrine", "je n'arrive pas a respirer", "difficulte a respirer",
+  "me tuer", "envie de mourir", "pense au suicide", "hemorragie", "saignement important", "inconscient",
+  "crise cardiaque", "signes d'avc", "surdose", "reaction allergique grave", "gonflement de la gorge",
+  "langue gonflee", "anaphylaxie", "faiblesse d'un cote", "visage qui tombe", "parole trouble",
+  "ne se reveille pas", "saignement qui ne s'arrete pas", "vomit du sang",
   // Arabic
-  "ألم في الصدر", "لا أستطيع التنفس", "انتحار", "أريد أن أموت",
-  "نزيف شديد", "فقدان الوعي", "جلطة", "نوبة قلبية", "جرعة زائدة"
+  "ألم شديد في الصدر", "ألم في الصدر", "لا أستطيع التنفس", "صعوبة في التنفس", "ضيق في التنفس",
+  "أريد قتل نفسي", "أفكر في الانتحار", "أريد أن أموت", "نزيف شديد", "فقدان الوعي", "إغماء",
+  "جلطة دماغية", "سكتة دماغية", "تشنج", "نوبة قلبية", "جرعة زائدة", "حساسية شديدة",
+  "تورم اللسان", "اختناق", "لا يستيقظ", "لا يمكن إيقاظه", "نزيف لا يتوقف", "قيء دموي"
 ];
 
 function normalize(text) {
@@ -91,37 +293,229 @@ function normalize(text) {
 }
 
 function isEmergency(text) {
-  const t = normalize(text);
-  return EMERGENCY_KEYWORDS.some((k) => t.includes(normalize(k)));
+  const normalized = normalize(text);
+  const englishNegation = /\b(?:no|not|never|without|don't|do not|didn't|doesn't|haven't|hasn't|denies|denied|history of|previously|in the past|last year|years ago|used to|not having|not experiencing)\b[^.!?]{0,60}$/i;
+  const frenchNegation = /(?:\b(?:pas de|aucun(?:e)?|sans|jamais|antecedent(?:s)? de|historique de)\b|\bne\s+\w+(?:\s+\w+){0,3}\s+pas\b)[^.!?]{0,50}$/i;
+  const arabicNegation = /(?:لا أعاني|لا يوجد|لا أشعر|لم أعان|ما عندي|ما كاينش|بدون|سابقا|في الماضي).{0,50}$/u;
+  return EMERGENCY_KEYWORDS.some((keyword) => {
+    const term = normalize(keyword);
+    let index = normalized.indexOf(term);
+    while (index >= 0) {
+      const prefix = normalized.slice(Math.max(0, index - 80), index).trim();
+      const suffix = normalized.slice(index + term.length, index + term.length + 45);
+      const negated = englishNegation.test(prefix) || frenchNegation.test(prefix) || arabicNegation.test(prefix);
+      const clearlyEducational = /(?:\bwhat (?:is|are)\s+(?:(?:a|an|the)\s+)?|\b(?:explain|define)\s+(?:(?:a|an|the)\s+)?|\bmeaning of\s+)$/i.test(prefix) ||
+        /(?:\bc'est quoi\s+(?:(?:un|une|le|la)\s+)?|\bqu'est-ce que\s+(?:(?:un|une|le|la)\s+)?|\b(?:que signifie|explique|definis)\s+)$/i.test(prefix) ||
+        /(?:ما هو\s*|ما هي\s*|ما معنى\s*|اشرح لي\s*)$/u.test(prefix);
+      const clearlyHistorical = /\b(?:years ago|last year|when i was|as a child|in my childhood|il y a plusieurs annees|il y a \d+ ans|dans mon enfance)\b/i.test(suffix);
+      if (!negated && !clearlyHistorical && !clearlyEducational) return true;
+      index = normalized.indexOf(term, index + term.length);
+    }
+    return false;
+  });
 }
 
-function addMessage(text, type, translationKey) {
+function addMessageAction(action, labelKey, iconPath, index) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "message-action-button";
+  button.dataset.messageAction = action;
+  button.dataset.messageIndex = String(index);
+  button.dataset.i18nAriaLabel = labelKey;
+  button.dataset.i18nTitle = labelKey;
+  button.setAttribute("aria-label", t(labelKey));
+  button.title = t(labelKey);
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconPath}</svg>`;
+  return button;
+}
+
+function beginMessageEdit(index, group) {
+  if (isSending || pendingMessageEdit) return;
+  const message = chatHistory[index];
+  if (!message || message.role !== "user") return;
+  pendingMessageEdit = { index, group, previousDraft: inputEl.value };
+  messageEditError.textContent = "";
+  messageEditBanner.classList.remove("hidden");
+  inputEl.value = String(message.displayContent ?? message.content ?? "");
+  inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+  inputEl.focus({ preventScroll: true });
+}
+
+function renderCurrentConversation() {
+  chatEl.replaceChildren();
+  if (!chatHistory.length) {
+    addWelcomeMessage();
+  } else {
+    chatHistory.forEach((message, index) => {
+      const type = message.role === "user" ? "user" : message.role === "notice" ? "emergency" : "bot";
+      const text = message.role === "user" ? (message.displayContent ?? message.content) : message.content;
+      addMessage(text, type, null, { messageIndex: index });
+    });
+  }
+  reportWasAvailable = false;
+  updateReportAvailability();
+  notifyConversationChanged();
+}
+
+function deleteMessageAt(index) {
+  if (isSending || !window.confirm(t("chat.deleteConfirm"))) return;
+  if (!chatHistory[index] || chatHistory[index].role !== "user") return;
+  let end = index + 1;
+  while (end < chatHistory.length && chatHistory[end].role !== "user") end++;
+  chatHistory.splice(index, end - index);
+  if (!chatHistory.some((message) => message.role === "user")) {
+    if (activeConversationId) deleteSavedConversation(activeConversationId);
+    else resetChatView();
+    return;
+  }
+  renderCurrentConversation();
+  persistCurrentConversation();
+}
+
+chatEl.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-message-action]");
+  if (!button || isSending) return;
+  const index = Number(button.dataset.messageIndex);
+  if (!Number.isInteger(index)) return;
+  const group = button.closest(".message-group");
+  if (button.dataset.messageAction === "edit") beginMessageEdit(index, group);
+  else if (button.dataset.messageAction === "delete") deleteMessageAt(index);
+});
+
+function addEmergencyCallActions(message, text, type) {
+  if (type !== "bot" && type !== "emergency") return;
+
+  const copy = String(text || "");
+  const urgentAdvice = type === "emergency" || /(?:emergency|urgent|call now|call (?:the )?(?:ambulance|samu|emergency)|immediate(?:ly)?|life[- ]threatening|go to (?:the )?emergency|urgence|imm[eé]diat|appelez|appeler|samu|protection civile|اتصل|الطوارئ|عاجل|فورا|فورًا|الإسعاف)/iu.test(copy);
+  if (!urgentAdvice) return;
+
+  const numbers = [];
+  if (type === "emergency" || /(?:^|[^\d])141(?:[^\d]|$)/u.test(copy)) numbers.push("141");
+  if (type === "emergency" || /(?:^|[^\d])15(?:[^\d]|$)/u.test(copy)) numbers.push("15");
+
+  const actions = document.createElement("div");
+  actions.className = "inline-emergency-actions";
+  if (numbers.length) {
+    numbers.forEach((number) => {
+      const call = document.createElement("a");
+      call.className = "primary-btn emergency-call-btn inline-emergency-call";
+      call.href = "tel:" + number;
+      const labelKey = number === "141" ? "emergency.callSamu" : "emergency.callProtection";
+      call.dataset.i18n = labelKey;
+      call.textContent = t(labelKey);
+      actions.appendChild(call);
+    });
+  } else {
+    const openHelp = document.createElement("button");
+    openHelp.type = "button";
+    openHelp.className = "primary-btn emergency-call-btn inline-emergency-call";
+    openHelp.dataset.i18n = "emergency.open";
+    openHelp.textContent = t("emergency.open");
+    openHelp.addEventListener("click", () => document.getElementById("btn-emergency-help")?.click());
+    actions.appendChild(openHelp);
+  }
+  message.appendChild(actions);
+}
+
+function addMessage(text, type, translationKey, options = {}) {
   const div = document.createElement("div");
   div.className = "msg " + type;
   div.dir = "auto";
   div.textContent = text;
+  if (Number.isInteger(options.messageIndex)) div.dataset.messageIndex = String(options.messageIndex);
   if (translationKey) div.dataset.i18n = translationKey;
-  chatEl.appendChild(div);
+  if (type === "bot" && options.aiResponse) {
+    const sourceMeta = document.createElement("div");
+    sourceMeta.className = "response-source-meta";
+    const note = document.createElement("span");
+    note.dataset.i18n = "response.sourceNote";
+    note.textContent = t("response.sourceNote");
+    const sourcesButton = document.createElement("button");
+    sourcesButton.type = "button";
+    sourcesButton.className = "response-sources-button";
+    sourcesButton.dataset.i18n = "response.sourcesAction";
+    sourcesButton.textContent = t("response.sourcesAction");
+    sourcesButton.addEventListener("click", () => window.dispatchEvent(new CustomEvent("healthchat:opensources")));
+    sourceMeta.append(note, sourcesButton);
+    div.appendChild(sourceMeta);
+  }
+  if (type === "user") {
+    const group = document.createElement("div");
+    group.className = "message-group user-message-group";
+    if (Number.isInteger(options.messageIndex)) {
+      group.dataset.messageIndex = String(options.messageIndex);
+      const actions = document.createElement("div");
+      actions.className = "message-actions";
+      actions.append(
+        addMessageAction("edit", "chat.editMessage", '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>', options.messageIndex),
+        addMessageAction("delete", "chat.deleteMessage", '<path d="M3 6h18"/><path d="M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>', options.messageIndex)
+      );
+      div.appendChild(actions);
+    }
+    group.appendChild(div);
+    chatEl.appendChild(group);
+  } else {
+    chatEl.appendChild(div);
+  }
+  if (type === "bot" && window.HealthChatMedia) {
+    window.HealthChatMedia.attachReadAloud(div, options.language || getLanguage());
+  }
+  addEmergencyCallActions(div, text, type);
   chatEl.scrollTop = chatEl.scrollHeight;
   return div;
 }
 
+function addWelcomeMessage() {
+  addMessage(t("chat.welcome"), "bot", "chat.welcome");
+  const launchers = document.createElement("div");
+  launchers.className = "checkin-launchers";
+  launchers.setAttribute("role", "group");
+  launchers.setAttribute("aria-label", t("checkin.title"));
+  launchers.dataset.i18nAriaLabel = "checkin.title";
+  const heading = document.createElement("p");
+  heading.className = "checkin-heading";
+  heading.dataset.i18n = "checkin.title";
+  heading.textContent = t("checkin.title");
+  launchers.appendChild(heading);
+  [
+    ["checkin.symptom", "checkin.symptomPrompt"],
+    ["checkin.test", "checkin.testPrompt"],
+    ["checkin.visit", "checkin.visitPrompt"]
+  ].forEach(([labelKey, promptKey]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "checkin-chip";
+    button.dataset.i18n = labelKey;
+    button.textContent = t(labelKey);
+    button.addEventListener("click", () => {
+      inputEl.value = t(promptKey);
+      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+      formEl.requestSubmit();
+    });
+    launchers.appendChild(button);
+  });
+  chatEl.appendChild(launchers);
+}
+
 // ---- Attachments (photos / PDFs picked with the paperclip button, see media.js) ----
-function addAttachmentPreviews(bubble, attachments) {
+function addAttachmentPreviews(messageGroup, attachments) {
+  const media = document.createElement("div");
+  media.className = "message-attachments-outside";
   for (const a of attachments) {
     if (a.type === "image" && a.previewUrl) {
       const img = document.createElement("img");
       img.className = "thumb";
       img.src = a.previewUrl;
       img.alt = t("attachment.imageAlt");
-      bubble.appendChild(img);
+      media.appendChild(img);
     } else {
       const tag = document.createElement("div");
       tag.className = "file-tag";
       tag.textContent = "📄 " + t("attachment.pdf");
-      bubble.appendChild(tag);
+      media.appendChild(tag);
     }
   }
+  if (media.childElementCount) messageGroup.insertBefore(media, messageGroup.firstChild);
 }
 
 // Short generic note kept in the history instead of the file itself
@@ -138,8 +532,9 @@ function attachmentNote(attachments) {
 
 // Only the newest message carries the actual files; older ones are text only.
 function buildPayloadMessages() {
-  const last = chatHistory.length - 1;
-  return chatHistory.map((m, i) => {
+  const backendHistory = chatHistory.filter((message) => message.role === "user" || message.role === "assistant");
+  const last = backendHistory.length - 1;
+  return backendHistory.map((m, i) => {
     const out = { role: m.role, content: m.content };
     if (i === last && m.attachments && m.attachments.length) {
       out.attachments = m.attachments.map((a) => ({
@@ -168,6 +563,7 @@ function setLoading(isLoading) {
   document.querySelectorAll("#attach-tray .chip-remove").forEach((control) => {
     control.disabled = isLoading;
   });
+  window.dispatchEvent(new CustomEvent("healthchat:loadingchange", { detail: { busy: isLoading } }));
   if (isLoading) chatEl.scrollTop = chatEl.scrollHeight;
 }
 
@@ -201,29 +597,39 @@ async function backendReply() {
 }
 
 async function handleSend(text, attachments = [], userDraft = text) {
-  const bubble = addMessage(text, "user");
-  addAttachmentPreviews(bubble, attachments);
-  chatHistory.push({ role: "user", content: text + attachmentNote(attachments), attachments });
+  const welcomeActions = chatEl.querySelector(".checkin-launchers");
+  if (welcomeActions) welcomeActions.remove();
+  const messageIndex = chatHistory.length;
+  chatHistory.push({ role: "user", content: text + attachmentNote(attachments), displayContent: text, attachments });
+  const bubble = addMessage(text, "user", null, { messageIndex });
+  addAttachmentPreviews(bubble.parentElement, attachments);
+  notifyConversationChanged();
 
   // Safety check first
-  if (isEmergency(text)) {
-    addMessage(
-      t("chat.emergency"),
-      "emergency"
-    );
+  if (isEmergency(text) && !(window.HealthChatApi && window.HealthChatApi.aiReady)) {
+    const emergencyMessage = t("chat.emergency");
+    addMessage(emergencyMessage, "emergency", null, { messageIndex: chatHistory.length });
+    chatHistory.push({ role: "notice", content: emergencyMessage, displayType: "emergency" });
     stripAttachments();
+    persistCurrentConversation();
+    document.getElementById("btn-emergency-help").click();
     return;
   }
 
   setLoading(true);
   try {
-    const reply = API_URL ? await backendReply() : await demoReply();
-    addMessage(reply, "bot");
+    const isAiResponse = Boolean(API_URL && window.HealthChatApi.aiReady);
+    const reply = isAiResponse ? await backendReply() : await demoReply();
+    addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
     chatHistory.push({ role: "assistant", content: reply });
     updateReportAvailability();
+    persistCurrentConversation();
   } catch (err) {
     // Keep failed turns out of the next prompt, and leave the patient's draft ready to retry.
     if (chatHistory[chatHistory.length - 1]?.role === "user") chatHistory.pop();
+    const failedGroup = bubble.parentElement;
+    if (failedGroup && failedGroup.isConnected) failedGroup.remove();
+    notifyConversationChanged();
     if (userDraft && !inputEl.value.trim()) {
       inputEl.value = userDraft;
       inputEl.dispatchEvent(new Event("input"));
@@ -241,11 +647,35 @@ async function handleSend(text, attachments = [], userDraft = text) {
 formEl.addEventListener("submit", (e) => {
   e.preventDefault();
   if (isSending) return;
+  if (window.HealthChatI18n && !window.HealthChatI18n.isDisclaimerAccepted()) {
+    window.HealthChatI18n.showDisclaimer();
+    document.getElementById("disclaimer-agree")?.focus({ preventScroll: true });
+    return;
+  }
   const typed = inputEl.value.trim();
   const attachments = window.takeAttachments ? window.takeAttachments() : [];
+  if (pendingMessageEdit && !typed && !attachments.length) {
+    messageEditError.textContent = t("chat.editEmpty");
+    inputEl.focus({ preventScroll: true });
+    return;
+  }
   if (!typed && !attachments.length) return;
+  if (pendingMessageEdit) {
+    const { index, group } = pendingMessageEdit;
+    const children = Array.from(chatEl.children);
+    const startAt = children.indexOf(group);
+    if (startAt >= 0) children.slice(startAt).forEach((child) => child.remove());
+    chatHistory.splice(index);
+    pendingMessageEdit = null;
+    messageEditBanner.classList.add("hidden");
+    messageEditError.textContent = "";
+    reportWasAvailable = false;
+    updateReportAvailability();
+    notifyConversationChanged();
+  }
   inputEl.value = "";
-  inputEl.style.height = "auto";
+  resizeMessageInput();
+  updateSendButtonAppearance();
   handleSend(typed || t("chat.attachPrompt"), attachments, typed);
 });
 
@@ -257,15 +687,47 @@ inputEl.addEventListener("keydown", (e) => {
   }
 });
 
-// Auto-grow the text box
-inputEl.addEventListener("input", () => {
+// Keep the phone composer compact and let long text scroll inside it.
+function resizeMessageInput() {
   inputEl.style.height = "auto";
-  inputEl.style.height = inputEl.scrollHeight + "px";
-});
+  const viewportHeight = window.visualViewport?.height || window.innerHeight || 600;
+  const compactPhone = window.matchMedia("(max-width: 639px)").matches;
+  const maxHeight = compactPhone
+    ? Math.max(52, Math.min(96, Math.round(viewportHeight * 0.24)))
+    : 120;
+  const contentHeight = inputEl.scrollHeight;
+  inputEl.style.height = Math.min(contentHeight, maxHeight) + "px";
+  inputEl.style.overflowY = contentHeight > maxHeight + 1 ? "auto" : "hidden";
+  const lineHeight = parseFloat(getComputedStyle(inputEl).lineHeight) || 24;
+  const isMultiline = inputEl.value.includes("\n") || contentHeight > lineHeight + 20;
+  inputEl.closest(".message-entry")?.classList.toggle("is-multiline", isMultiline);
+}
 
-// Welcome message
-addMessage(
-  t("chat.welcome"),
-  "bot",
-  "chat.welcome"
-);
+inputEl.addEventListener("input", () => {
+  resizeMessageInput();
+  updateSendButtonAppearance();
+});
+window.visualViewport?.addEventListener("resize", resizeMessageInput);
+
+function updateSendButtonAppearance() {
+  const hasAttachment = Boolean(attachTrayEl && attachTrayEl.querySelector(".chip"));
+  sendBtn.classList.toggle("is-idle", !inputEl.value.trim() && !hasAttachment);
+}
+
+if (attachTrayEl && typeof MutationObserver === "function") {
+  new MutationObserver(updateSendButtonAppearance).observe(attachTrayEl, { childList: true, subtree: true });
+}
+updateSendButtonAppearance();
+
+// Welcome message with guided conversation starters.
+addWelcomeMessage();
+updateReportAvailability();
+
+window.HealthChatConversations = {
+  list: readSavedChats,
+  open: openSavedConversation,
+  startNew: startNewConversation,
+  delete: deleteSavedConversation,
+  clear: clearSavedConversations,
+  isBusy: () => isSending
+};
