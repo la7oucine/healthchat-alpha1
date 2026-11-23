@@ -655,7 +655,6 @@ async function handleSend(text, attachments = [], userDraft = text) {
     content: text + attachmentNote(attachments),
     displayContent: text,
     attachments,
-    
   });
   const bubble = addMessage(text, "user", null, { messageIndex });
   addAttachmentPreviews(bubble.parentElement, attachments);
