@@ -381,9 +381,8 @@ app.post("/api/chat", rateLimit, async (req, res) => {
   const lastContent = messages[messages.length - 1].content;
   const fileCount = Array.isArray(lastContent) ? lastContent.length - 1 : 0;
   const patientProfile = cleanPatientProfile(req.body && req.body.patientProfile);
-  const patientLocation = cleanPatientLocation(req.body && req.body.patientLocation);
   const nearbyPlaces = cleanNearbyMapResults(req.body && req.body.nearbyMapResults);
-  const patientContext = buildPatientContext(patientProfile, patientLocation);
+  const patientContext = buildPatientContext(patientProfile, null);
   const doctorContext = doctorDirectoryContext(lastUserText(req.body && req.body.messages), patientProfile && patientProfile.city);
   const nearbyContext = nearbyMapContext(nearbyPlaces);
 

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=simple-blue-1" />
   <link rel="stylesheet" href="features.css?v=doctor-nearby-1" />
   <link rel="stylesheet" href="responsive.css?v=web-wrapper-2" />
-  <link rel="stylesheet" href="theme.css?v=ai-profile-gps-tabs-2" />
+  <link rel="stylesheet" href="theme.css?v=chat-gps-removed-map-range-3" />
 </head>
 <body>
   <div id="opening-splash" class="opening-splash" aria-hidden="true">
@@ -226,10 +226,6 @@
 
      <div id="attach-tray" class="attach-tray hidden" aria-live="polite"></div>
      <div id="attach-note" class="attach-note hidden" aria-live="polite"></div>
-     <div id="ai-location-status" class="ai-location-status hidden" role="status" aria-live="polite">
-       <span id="ai-location-status-text"></span>
-       <button type="button" id="ai-location-remove" class="ai-location-remove hidden" aria-label="Remove shared location" title="Remove shared location" data-i18n-aria-label="chat.locationRemove" data-i18n-title="chat.locationRemove">×</button>
-     </div>
      <div id="message-edit-banner" class="message-edit-banner hidden" role="status" aria-live="polite">
        <div class="message-edit-copy">
          <strong data-i18n="chat.editingMessage">Editing your message</strong>
@@ -246,7 +242,6 @@
           <div class="attachment-menu hidden" id="attachment-menu" role="group" aria-label="Attachment options" data-i18n-aria-label="chat.attachmentMenu">
             <button type="button" id="btn-add-file" class="attachment-option" aria-label="Choose a photo or PDF" data-i18n-aria-label="chat.attach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6v11.5a4.5 4.5 0 0 1-9 0V5a3 3 0 0 1 6 0v11.5a1.5 1.5 0 0 1-3 0V6H9v10.5a3.5 3.5 0 0 0 7 0V5a5 5 0 0 0-10 0v12.5a6.5 6.5 0 0 0 13 0V6h-2.5Z"/></svg><span data-i18n="chat.attach">Attach a photo or PDF (lab results, ECG...)</span></button>
             <button type="button" id="btn-camera" class="attachment-option" aria-label="Take a photo" data-i18n-aria-label="chat.camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="chat.camera">Take a photo</span></button>
-            <button type="button" id="btn-share-location-ai" class="attachment-option" aria-label="Share GPS with AI once" data-i18n-aria-label="chat.shareLocation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="chat.shareLocation">Share GPS with AI once</span></button>
           </div>
         </div>
       </div>
@@ -288,7 +283,7 @@
               <h3 id="doctor-nearby-title" data-i18n="doctors.nearbyTitle">Nearby map search</h3>
               <p data-i18n="doctors.nearbyPrivacy">Your location is sent through HealthChat to Google for this search only; it is not saved by HealthChat.</p>
               <label class="doctor-nearby-radius-label" for="doctor-nearby-radius" data-i18n="doctors.radiusLabel">Search distance</label>
-              <select id="doctor-nearby-radius" class="doctor-specialty-filter">
+              <select id="doctor-nearby-radius" class="doctor-nearby-radius" aria-label="Search distance" data-i18n-aria-label="doctors.radiusLabel">
                 <option value="1000" data-i18n="doctors.radius1">1 km</option><option value="3000" data-i18n="doctors.radius3">3 km</option><option value="5000" selected data-i18n="doctors.radius5">5 km</option><option value="10000" data-i18n="doctors.radius10">10 km</option><option value="20000" data-i18n="doctors.radius20">20 km</option>
               </select>
             </div>
@@ -581,6 +576,6 @@
 
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden />
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
-  <script src="native-bootstrap.js?v=ai-profile-gps-tabs-2"></script>
+  <script src="native-bootstrap.js?v=chat-gps-removed-map-range-3"></script>
 </body>
 </html>

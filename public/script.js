@@ -34,10 +34,6 @@ const messageEditBanner = document.getElementById("message-edit-banner");
 const messageEditError = document.getElementById("message-edit-error");
 const sendBtn = document.getElementById("send");
 const attachTrayEl = document.getElementById("attach-tray");
-const aiLocationButton = document.getElementById("btn-share-location-ai");
-const aiLocationStatus = document.getElementById("ai-location-status");
-const aiLocationStatusText = document.getElementById("ai-location-status-text");
-const aiLocationRemove = document.getElementById("ai-location-remove");
 const attachmentMenu = document.getElementById("attachment-menu");
 const attachButton = document.getElementById("btn-attach");
 const typingEl = document.getElementById("typing");
@@ -47,8 +43,6 @@ const loadingControls = [
   document.getElementById("btn-attach"),
   document.getElementById("btn-add-file"),
   document.getElementById("btn-camera"),
-  aiLocationButton,
-  aiLocationRemove
 ].filter(Boolean);
 const t = (key, values) => window.HealthChatI18n.t(key, values);
 const getLanguage = () => window.HealthChatI18n.getLanguage();
@@ -65,9 +59,6 @@ chatEl.addEventListener("scroll", () => {
 // Conversation history sent to the backend
 const chatHistory = [];
 let isSending = false;
-let pendingAiLocation = null;
-let currentAiLocation = null;
-let aiLocationRequestId = 0;
 let reportWasAvailable = false;
 const savedChatsKey = "healthchatConversationHistory";
 const maxSavedChats = 24;
@@ -151,7 +142,6 @@ document.getElementById("message-edit-cancel").addEventListener("click", () => {
 window.addEventListener("healthchat:workspacechange", (event) => {
   if (event.detail?.role !== "patient") {
     cancelPendingMessageEdit(true);
-    clearPendingAiLocation();
   }
 });
 
@@ -193,7 +183,6 @@ function persistCurrentConversation() {
 }
 
 function resetChatView() {
-  clearPendingAiLocation();
   cancelPendingMessageEdit(false);
   inputEl.value = "";
   resizeMessageInput();
@@ -207,7 +196,6 @@ function resetChatView() {
 
 function openSavedConversation(id) {
   if (isSending) return false;
-  clearPendingAiLocation();
   cancelPendingMessageEdit(false);
   inputEl.value = "";
   resizeMessageInput();
@@ -619,85 +607,8 @@ function readPatientAiProfile() {
   }
 }
 
-function setAiLocationStatus(key, isError = false) {
-  aiLocationStatus.dataset.i18n = key || "";
-  aiLocationStatusText.textContent = key ? t(key) : "";
-  aiLocationStatus.classList.toggle("hidden", !key);
-  aiLocationStatus.classList.toggle("is-error", Boolean(isError));
-  aiLocationRemove.classList.toggle("hidden", !pendingAiLocation);
-}
-
-function clearPendingAiLocation() {
-  aiLocationRequestId += 1;
-  pendingAiLocation = null;
-  aiLocationButton.disabled = false;
-  setAiLocationStatus("");
-}
-
-function requestAiLocation() {
-  if (isSending || aiLocationButton.disabled) return;
-  if (pendingAiLocation) {
-    setAiLocationStatus("chat.locationReady");
-    return;
-  }
-  if (!navigator.geolocation) {
-    setAiLocationStatus("chat.locationUnavailable", true);
-    return;
-  }
-  if (attachmentMenu) attachmentMenu.classList.add("hidden");
-  if (attachButton) attachButton.setAttribute("aria-expanded", "false");
-  if (attachButton) attachButton.focus({ preventScroll: true });
-  aiLocationButton.disabled = true;
-  const requestId = ++aiLocationRequestId;
-  setAiLocationStatus("chat.locationGetting");
-  try {
-    navigator.geolocation.getCurrentPosition((position) => {
-      if (requestId !== aiLocationRequestId) return;
-      const { latitude, longitude, accuracy } = position.coords;
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-        setAiLocationStatus("chat.locationFailed", true);
-      } else {
-        pendingAiLocation = {
-          latitude,
-          longitude,
-          accuracyMeters: Number.isFinite(accuracy) ? accuracy : null
-        };
-        currentAiLocation = pendingAiLocation;
-        setAiLocationStatus("chat.locationReady");
-      }
-      aiLocationButton.disabled = false;
-    }, (error) => {
-      if (requestId !== aiLocationRequestId) return;
-      const key = error && error.code === 1
-        ? "chat.locationPermissionDenied"
-        : error && error.code === 2 ? "chat.locationUnavailable" : "chat.locationFailed";
-      setAiLocationStatus(key, true);
-      aiLocationButton.disabled = false;
-    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
-  } catch (_) {
-    if (requestId === aiLocationRequestId) {
-      setAiLocationStatus("chat.locationFailed", true);
-      aiLocationButton.disabled = false;
-    }
-  }
-}
-
-aiLocationButton.addEventListener("click", requestAiLocation);
-// Ask once on entry; the operating system still requires the patient to grant permission.
-window.setTimeout(() => {
-  if (!pendingAiLocation && !aiLocationButton.disabled) requestAiLocation();
-}, 1200);
-aiLocationRemove.addEventListener("click", () => {
-  pendingAiLocation = null;
-  setAiLocationStatus("");
-});
-window.addEventListener("healthchat:languagechange", () => {
-  const currentKey = aiLocationStatus.dataset.i18n;
-  if (currentKey) setAiLocationStatus(currentKey, aiLocationStatus.classList.contains("is-error"));
-});
-
 // REAL MODE reply: calls your backend
-async function backendReply(locationForAi = null) {
+async function backendReply() {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timeout = controller ? window.setTimeout(() => controller.abort(), 60000) : null;
   try {
@@ -709,7 +620,6 @@ async function backendReply(locationForAi = null) {
         messages: buildPayloadMessages(),
         uiLanguage: getLanguage(),
         ...(patientProfile ? { patientProfile } : {}),
-        ...((currentAiLocation || locationForAi) ? { patientLocation: currentAiLocation || locationForAi } : {}),
         ...(window.HealthChatNearbyMapResults?.length ? { nearbyMapResults: window.HealthChatNearbyMapResults } : {})
       }),
       ...(controller ? { signal: controller.signal } : {})
@@ -729,20 +639,18 @@ function asksForNearbyDoctors(text) {
   return /\b(near(?:by)?|near me|close to me|closest|nearest|around me)\b|\b(à proximité|près de moi|proche de moi|autour de moi)\b|بالقرب|قريب مني|قريبة مني/u.test(String(text || ""));
 }
 
-async function handleSend(text, attachments = [], userDraft = text, locationForAi = null) {
+async function handleSend(text, attachments = [], userDraft = text) {
   const welcomeActions = chatEl.querySelector(".checkin-launchers");
   if (welcomeActions) welcomeActions.remove();
-  const isLocationShared = Boolean(locationForAi && API_URL && window.HealthChatApi.aiReady);
   const messageIndex = chatHistory.length;
   chatHistory.push({
     role: "user",
     content: text + attachmentNote(attachments),
     displayContent: text,
     attachments,
-    ...(isLocationShared ? { locationShared: true } : {})
+    
   });
-  const bubble = addMessage(text, "user", null, { messageIndex, locationShared: isLocationShared });
-  if (locationForAi && !isLocationShared) setAiLocationStatus("chat.locationAiOffline", true);
+  const bubble = addMessage(text, "user", null, { messageIndex });
   addAttachmentPreviews(bubble.parentElement, attachments);
   notifyConversationChanged();
 
@@ -767,7 +675,7 @@ async function handleSend(text, attachments = [], userDraft = text, locationForA
       nearbySearchCompleted = true;
     }
     const usedNearbyResults = isAiResponse && Boolean(window.HealthChatNearbyMapResults?.length);
-    let reply = isAiResponse ? await backendReply(isLocationShared ? locationForAi : null) : await demoReply();
+    let reply = isAiResponse ? await backendReply() : await demoReply();
     if (usedNearbyResults) reply += "\n\n" + t("chat.nearbyUsed");
     else if (nearbySearchCompleted) reply += "\n\n" + t("chat.nearbyDirectoryFallback");
     addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
@@ -826,10 +734,7 @@ formEl.addEventListener("submit", (e) => {
   inputEl.value = "";
   resizeMessageInput();
   updateSendButtonAppearance();
-  const locationForNextMessage = pendingAiLocation;
-  pendingAiLocation = null;
-  if (locationForNextMessage) setAiLocationStatus("");
-  handleSend(typed || t("chat.attachPrompt"), attachments, typed, locationForNextMessage);
+  handleSend(typed || t("chat.attachPrompt"), attachments, typed);
 });
 
 // Enter sends, Shift+Enter makes a new line
