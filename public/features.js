@@ -8,6 +8,7 @@
   const profileStorageKey = "healthchatPatientProfile";
   const legacyProfileStorageKey = "healthchatPatientMedicalProfile";
   const profileFields = ["name", "dateOfBirth", "sex"];
+  const profileCities = new Set(["agadir", "inezgane", "aitMelloul", "lqliaa", "biougra", "taroudant", "marrakech"]);
 
   function profileAge(dateOfBirth) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateOfBirth || ""))) return null;
@@ -37,6 +38,7 @@
         dateOfBirth: typeof value.dateOfBirth === "string" ? value.dateOfBirth : "",
         legacyAge: typeof value.age === "number" || typeof value.age === "string" ? String(value.age).trim() : "",
         sex: typeof value.sex === "string" ? value.sex.trim().toLowerCase() : "",
+        city: typeof value.city === "string" && profileCities.has(value.city) ? value.city : "",
         picture: typeof value.picture === "string" && value.picture.startsWith("data:image/") ? value.picture : ""
       };
     } catch (_) {
@@ -49,7 +51,7 @@
     if (!profile || !profile.name || !["male", "female"].includes(profile.sex)) return null;
     const age = profileAge(profile.dateOfBirth);
     if (age === null || age < 18) return null;
-    return { name: profile.name, dateOfBirth: profile.dateOfBirth, age, sex: profile.sex, picture: profile.picture };
+    return { name: profile.name, dateOfBirth: profile.dateOfBirth, age, sex: profile.sex, city: profile.city, picture: profile.picture };
   }
 
   function hasLegacyProfile() {
@@ -941,6 +943,8 @@
       const input = profileForm.elements.namedItem(field);
       if (input) input.value = source && typeof source[field] === "string" ? source[field] : "";
     });
+    const cityInput = profileForm.elements.namedItem("city");
+    if (cityInput) cityInput.value = source && profileCities.has(source.city) ? source.city : "";
     profilePictureInput.value = "";
     draftProfilePicture = source ? source.picture : "";
     renderProfilePicture(draftProfilePicture);
@@ -997,10 +1001,13 @@
       if (firstInput) firstInput.focus({ preventScroll: false });
       return;
     }
+    const cityInput = profileForm.elements.namedItem("city");
+    profile.city = cityInput && profileCities.has(cityInput.value) ? cityInput.value : "";
     try {
       localStorage.setItem(profileStorageKey, JSON.stringify(profile));
       savedProfile = profile;
       updatePatientHome(profile);
+      applyProfileCityToDoctorFilter(profile.city);
       profileModal.dataset.required = "false";
       $("profile-close").classList.remove("hidden");
       profileStatus.textContent = "";
@@ -1055,6 +1062,7 @@
       localStorage.removeItem(legacyProfileStorageKey);
       savedProfile = null;
       populateProfile(null);
+      applyProfileCityToDoctorFilter("");
       profileClear.classList.add("hidden");
       legacyProfileNote.classList.add("hidden");
       updatePatientHome(null);
@@ -1082,6 +1090,7 @@
       if (window.HealthChatMedia && window.HealthChatMedia.stopVoice) window.HealthChatMedia.stopVoice();
       savedProfile = null;
       populateProfile(null);
+      applyProfileCityToDoctorFilter("");
       profileClear.classList.add("hidden");
       legacyProfileNote.classList.add("hidden");
       updatePatientHome(null);
@@ -1208,9 +1217,20 @@
   const doctorSchools = $("doctor-schools");
   const doctorChuInfo = $("doctor-chu-info");
   const doctorTabs = [...document.querySelectorAll("[data-doctor-category]")];
+  const doctorNearbyButton = $("doctor-nearby-button");
+  const doctorNearbyStatus = $("doctor-nearby-status");
+  const doctorNearbyResults = $("doctor-nearby-results");
   const doctorsPerPage = 10;
   let doctorPage = 1;
   let doctorCategory = "doctors";
+  let nearbyPlaces = [];
+
+  function applyProfileCityToDoctorFilter(city) {
+    if (!doctorCityFilter) return;
+    doctorCityFilter.value = profileCities.has(city) ? city : "all";
+    doctorPage = 1;
+    renderDoctors();
+  }
 
   function foldSearchText(value) {
     return String(value || "")
@@ -1333,6 +1353,96 @@
     });
   }
 
+  function setNearbyStatus(key, values) {
+    doctorNearbyStatus.dataset.i18n = key;
+    doctorNearbyStatus.textContent = t(key, values);
+    doctorNearbyStatus.classList.toggle("is-error", key === "doctors.nearbyUnavailable" || key === "doctors.nearbyPermissionDenied" || key === "doctors.nearbyFailed" || key === "doctors.nearbyMapsSetup");
+  }
+
+  function renderNearbyDoctors(places) {
+    nearbyPlaces = places;
+    doctorNearbyResults.replaceChildren();
+    if (!places.length) {
+      setNearbyStatus("doctors.nearbyEmpty");
+      return;
+    }
+    places.forEach((place) => {
+      const card = el("article", "doctor-nearby-card");
+      const heading = el("div", "doctor-nearby-card-heading");
+      heading.appendChild(el("h4", "doctor-nearby-name", place.name || t("doctors.nearbyPlace")));
+      if (Number.isFinite(place.distanceMeters)) {
+        const distance = place.distanceMeters < 1000
+          ? t("doctors.nearbyMeters", { distance: Math.round(place.distanceMeters) })
+          : t("doctors.nearbyKilometers", { distance: (place.distanceMeters / 1000).toFixed(1) });
+        heading.appendChild(el("span", "doctor-nearby-distance", distance));
+      }
+      card.appendChild(heading);
+      if (place.category) card.appendChild(el("p", "doctor-nearby-category", place.category));
+      if (place.address) card.appendChild(el("p", "doctor-nearby-address", place.address));
+      if (place.googleMapsUri) {
+        const link = el("a", "doctor-nearby-link", t("doctors.nearbyOpenMaps"));
+        link.href = place.googleMapsUri;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.appendChild(link);
+      }
+      doctorNearbyResults.appendChild(card);
+    });
+    setNearbyStatus("doctors.nearbyCount", { count: places.length });
+  }
+
+  async function findNearbyDoctors() {
+    doctorNearbyButton.disabled = true;
+    doctorNearbyResults.replaceChildren();
+    setNearbyStatus("doctors.nearbyChecking");
+    try {
+      if (!window.HealthChatApi || !window.HealthChatApi.backendConfigured) {
+        setNearbyStatus("doctors.nearbyUnavailable");
+        return;
+      }
+      const healthResponse = await fetch(window.HealthChatApi.endpoint("/api/health"), { cache: "no-store", headers: { Accept: "application/json" } });
+      if (!healthResponse.ok) throw new Error("health");
+      const health = await healthResponse.json();
+      if (!health || health.mapsReady !== true) {
+        setNearbyStatus("doctors.nearbyMapsSetup");
+        return;
+      }
+      if (!navigator.geolocation) {
+        setNearbyStatus("doctors.nearbyUnavailable");
+        return;
+      }
+      setNearbyStatus("doctors.nearbyGettingLocation");
+      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false,
+        maximumAge: 0,
+        timeout: 15000
+      }));
+      const response = await fetch(window.HealthChatApi.endpoint("/api/doctors/nearby"), {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          language: window.HealthChatI18n.getLanguage()
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 503 && data.errorCode === "MAPS_NOT_CONFIGURED") {
+        setNearbyStatus("doctors.nearbyMapsSetup");
+        return;
+      }
+      if (!response.ok || !Array.isArray(data.places)) throw new Error("nearby");
+      renderNearbyDoctors(data.places.slice(0, 10));
+    } catch (error) {
+      if (error && error.code === 1) setNearbyStatus("doctors.nearbyPermissionDenied");
+      else if (error && error.code === 3) setNearbyStatus("doctors.nearbyLocationTimeout");
+      else setNearbyStatus("doctors.nearbyFailed");
+    } finally {
+      doctorNearbyButton.disabled = false;
+    }
+  }
+
   function setDoctorCategory(category) {
     doctorCategory = ["doctors", "chu", "schools"].includes(category) ? category : "doctors";
     doctorTabs.forEach((tab) => {
@@ -1361,9 +1471,16 @@
   doctorSearch.addEventListener("input", () => { doctorPage = 1; renderDoctors(); });
   doctorFilter.addEventListener("change", () => { doctorPage = 1; renderDoctors(); });
   doctorCityFilter.addEventListener("change", () => { doctorPage = 1; renderDoctors(); });
+  doctorNearbyButton.addEventListener("click", findNearbyDoctors);
+  applyProfileCityToDoctorFilter(savedProfile ? savedProfile.city : "");
   setDoctorCategory("doctors");
   window.addEventListener("healthchat:languagechange", renderDoctors);
   window.addEventListener("healthchat:languagechange", renderMedicalSchools);
+  window.addEventListener("healthchat:languagechange", () => {
+    const currentKey = doctorNearbyStatus.dataset.i18n;
+    if (currentKey) setNearbyStatus(currentKey);
+    if (nearbyPlaces.length) renderNearbyDoctors(nearbyPlaces);
+  });
 
   // ------------------------------------------------------------
   // Local chat history

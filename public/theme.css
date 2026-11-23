@@ -2991,6 +2991,34 @@ html[data-color-theme="amoled"] .disclaimer-agree { background: #fff; color: #15
 .doctor-page-button { min-height: 38px; padding: 7px 12px; border: 1px solid var(--outline); border-radius: 999px; background: var(--surface-soft); color: var(--primary); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
 .doctor-page-button:disabled { opacity: .45; cursor: default; }
 .doctor-page-status { color: var(--muted); font-size: .75rem; font-weight: 650; }
+.doctor-nearby-panel {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 16px 12px;
+  padding: 15px;
+  border: 1px solid var(--outline);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 7px 20px rgba(12, 46, 55, .06);
+}
+.doctor-nearby-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.doctor-nearby-heading h3 { margin: 0; color: var(--text); font-size: .98rem; }
+.doctor-nearby-heading p { max-width: 440px; margin: 4px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.doctor-nearby-button { flex: 0 0 auto; min-height: 46px; padding: 9px 14px; border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary); font: inherit; font-size: .8rem; font-weight: 750; cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
+.doctor-nearby-button:active { transform: scale(.98); }
+.doctor-nearby-button:disabled { opacity: .58; cursor: progress; }
+.doctor-nearby-status { min-height: 0; margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.doctor-nearby-status:empty { display: none; }
+.doctor-nearby-status.is-error { color: var(--danger); }
+.doctor-nearby-results { display: grid; gap: 8px; }
+.doctor-nearby-card { display: grid; gap: 4px; padding: 11px 12px; border: 1px solid var(--outline); border-radius: 15px; background: var(--surface-soft); animation: directory-card-in 180ms ease both; }
+.doctor-nearby-card-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.doctor-nearby-name { min-width: 0; margin: 0; color: var(--text); font-size: .86rem; line-height: 1.3; overflow-wrap: anywhere; }
+.doctor-nearby-distance { flex: 0 0 auto; color: var(--primary); font-size: .72rem; font-weight: 750; }
+.doctor-nearby-category,.doctor-nearby-address { margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.doctor-nearby-link { justify-self: start; margin-top: 3px; color: var(--primary); font-size: .77rem; font-weight: 750; text-underline-offset: 3px; }
+.doctor-google-attribution { justify-self: end; margin: 0; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .01em; }
 html[data-theme="dark"] .doctor-directory-tabs,
 html[data-theme="dark"] .doctor-chu-info,
 html[data-theme="dark"] .doctor-school-card,
@@ -3003,6 +3031,17 @@ html[data-color-theme="amoled"] .doctor-school-card,
 html[data-color-theme="amoled"] .doctor-page-button,
 html[data-color-theme="amoled"] .doctor-school-call { border-color: var(--outline); background: var(--surface-soft); color: var(--text); }
 html[data-color-theme="amoled"] .doctor-directory-tab.is-active { background: #fff; color: #151719; }
+html[data-theme="dark"] .doctor-nearby-panel,
+html[data-color-theme="amoled"] .doctor-nearby-panel { border-color: var(--outline); background: var(--surface); }
+html[data-theme="dark"] .doctor-nearby-card,
+html[data-color-theme="amoled"] .doctor-nearby-card { border-color: var(--outline); background: var(--surface-soft); }
+html[data-theme="dark"] .doctor-nearby-button,
+html[data-color-theme="amoled"] .doctor-nearby-button { background: #fff; color: #151719; }
+@media (max-width: 639px) {
+  .doctor-nearby-panel { margin-inline: 12px; padding: 13px; }
+  .doctor-nearby-heading { align-items: stretch; flex-direction: column; }
+  .doctor-nearby-button { width: 100%; }
+}
 
 /* A clear, low intensity urgent entry point at the foot of the home screen. */
 .home-urgent-chat {

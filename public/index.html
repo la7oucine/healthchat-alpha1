@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=simple-blue-1" />
-  <link rel="stylesheet" href="features.css?v=safety-check-1" />
+  <link rel="stylesheet" href="features.css?v=doctor-nearby-1" />
   <link rel="stylesheet" href="responsive.css?v=web-wrapper-2" />
-  <link rel="stylesheet" href="theme.css?v=simple-blue-1" />
+  <link rel="stylesheet" href="theme.css?v=doctor-nearby-1" />
 </head>
 <body>
   <div id="opening-splash" class="opening-splash" aria-hidden="true">
@@ -270,6 +270,18 @@
         <div class="doctor-title-group"><span class="space-indicator doctor-space-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/></svg></span><div><h2 id="doctor-workspace-title" data-i18n="doctors.title">Find a doctor in Souss-Massa</h2></div></div>
       </div>
       <p class="doctor-intro" data-i18n="roles.doctorIntro">Search doctors and clinics in Agadir, Inezgane, and Ait Melloul.</p>
+      <section class="doctor-nearby-panel" aria-labelledby="doctor-nearby-title">
+        <div class="doctor-nearby-heading">
+          <div>
+            <h3 id="doctor-nearby-title" data-i18n="doctors.nearbyTitle">Doctors near me</h3>
+            <p data-i18n="doctors.nearbyPrivacy">Your location is sent to Google only for this search and is not saved by HealthChat.</p>
+          </div>
+          <button type="button" id="doctor-nearby-button" class="doctor-nearby-button" data-i18n="doctors.nearbyButton">Use my location</button>
+        </div>
+        <p id="doctor-nearby-status" class="doctor-nearby-status" role="status" aria-live="polite"></p>
+        <div id="doctor-nearby-results" class="doctor-nearby-results" aria-live="polite"></div>
+        <p class="doctor-google-attribution" translate="no" aria-label="Google Maps attribution">Google Maps</p>
+      </section>
       <div class="doctor-directory-tabs" role="tablist" aria-label="Doctor directory sections" data-i18n-aria-label="doctors.sections">
         <button type="button" class="doctor-directory-tab is-active" id="doctor-tab-practitioners" role="tab" aria-selected="true" aria-controls="doctor-directory-panel" data-doctor-category="doctors" data-i18n="doctors.tabDoctors">Doctors</button>
         <button type="button" class="doctor-directory-tab" id="doctor-tab-chu" role="tab" aria-selected="false" aria-controls="doctor-directory-panel" data-doctor-category="chu" data-i18n="doctors.tabChu">CHU doctors</button>
@@ -501,6 +513,19 @@
           <span data-i18n="profile.name">Name</span>
           <input id="profile-name" name="name" type="text" maxlength="100" autocomplete="name" required />
         </label>
+        <label class="profile-field" for="profile-city">
+          <span data-i18n="profile.city">City</span>
+          <select id="profile-city" name="city">
+            <option value="" data-i18n="profile.chooseCity">Choose your city (optional)</option>
+            <option value="agadir" data-i18n="doctors.area.agadir">Agadir</option>
+            <option value="inezgane" data-i18n="doctors.area.inezgane">Inezgane</option>
+            <option value="aitMelloul" data-i18n="doctors.area.aitMelloul">Ait Melloul</option>
+            <option value="lqliaa" data-i18n="doctors.area.lqliaa">Lqliâa and nearby</option>
+            <option value="biougra" data-i18n="doctors.area.biougra">Biougra</option>
+            <option value="taroudant" data-i18n="doctors.area.taroudant">Taroudant</option>
+            <option value="marrakech" data-i18n="doctors.area.marrakech">Marrakech</option>
+          </select>
+        </label>
         <div class="profile-demographics">
           <label class="profile-field" for="profile-dob">
             <span data-i18n="profile.dateOfBirth">Date of birth</span>
@@ -542,6 +567,6 @@
 
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden />
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
-  <script src="native-bootstrap.js?v=web-wrapper-2"></script>
+  <script src="native-bootstrap.js?v=doctor-nearby-1"></script>
 </body>
 </html>

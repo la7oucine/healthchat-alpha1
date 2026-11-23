@@ -579,10 +579,20 @@ async function backendReply() {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timeout = controller ? window.setTimeout(() => controller.abort(), 60000) : null;
   try {
+    const latestUserMessage = [...chatHistory].reverse().find((message) => message && message.role === "user");
+    const latestText = String(latestUserMessage && (latestUserMessage.displayContent || latestUserMessage.content) || "");
+    const asksAboutDoctors = /\b(?:doctor|doctors|physician|clinic|clinics|hospital|hospitals|nearby|near me|médecin|médecins|docteur|docteure|clinique|hôpital|hôpitaux|tbib)\b|طبيب|طبيبة|أطباء|مستشفى|عيادة|قريب/iu.test(latestText);
+    let patientCity = "";
+    if (asksAboutDoctors) {
+      try {
+        const profile = JSON.parse(localStorage.getItem("healthchatPatientProfile") || "null");
+        if (profile && ["agadir", "inezgane", "aitMelloul", "lqliaa", "biougra", "taroudant", "marrakech"].includes(profile.city)) patientCity = profile.city;
+      } catch (_) {}
+    }
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: buildPayloadMessages(), uiLanguage: getLanguage() }),
+      body: JSON.stringify({ messages: buildPayloadMessages(), uiLanguage: getLanguage(), ...(patientCity ? { patientCity } : {}) }),
       ...(controller ? { signal: controller.signal } : {})
     });
     if (!res.ok) throw new Error("Server error " + res.status);

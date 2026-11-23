@@ -9,6 +9,8 @@ services:
     envVars:
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
       - key: MODEL
         value: claude-sonnet-5
       - key: CORS_ORIGINS

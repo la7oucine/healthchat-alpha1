@@ -1,9 +1,9 @@
 // Small, locally bundled directory of public Agadir listings.
 // Each entry links back to the directory profile so details can be checked.
-(function () {
+(function (root) {
   "use strict";
 
-  window.HealthChatDoctors = [
+  root.HealthChatDoctors = [
     {
       name: "Dr Khalid Hakam",
       specialty: "general",
@@ -250,6 +250,222 @@
       phone: "05 28 28 13 73",
       tel: "+212528281373",
       source: "https://www.marocmedecin.com/dr/mouloud-akerbib-1000002001"
+    },
+    {
+      name: "Dr Mohamed Beraouz",
+      specialty: "general",
+      city: "biougra",
+      address: "Route 509, Sidi Saïd, Biougra",
+      phone: "05 28 81 02 00",
+      tel: "+212528810200",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/biougra"
+    },
+    {
+      name: "Dr Saïd Oufkir",
+      specialty: "general",
+      city: "biougra",
+      address: "Avenue Hassan II, immeuble Massrour, Biougra",
+      phone: "05 28 81 05 65",
+      tel: "+212528810565",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/biougra"
+    },
+    {
+      name: "Dr Eljih Maelainine",
+      specialty: "general",
+      city: "biougra",
+      address: "12, avenue Moulay Abdellah, immeuble Moutiaâ, 80200 Biougra",
+      phone: "05 28 81 80 96",
+      tel: "+212528818096",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/biougra"
+    },
+    {
+      name: "Dr Mustapha Elazhari My",
+      specialty: "general",
+      city: "biougra",
+      address: "El Kolea centre, km 7, route d’Aït Melloul, Biougra",
+      phone: "05 28 31 00 05",
+      tel: "+212528310005",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/biougra"
+    },
+    {
+      name: "Dr Mohamed Jmari",
+      specialty: "general",
+      city: "biougra",
+      address: "Les Chalets, route d’Agadir, Biougra",
+      phone: "05 28 81 81 06",
+      tel: "+212528818106",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/biougra"
+    },
+    {
+      name: "Dr Saila Argane",
+      specialty: "general",
+      city: "taroudant",
+      address: "Fark Lahbab, immeuble Smid, 1er étage, 83000 Taroudant",
+      phone: "05 28 85 25 25",
+      tel: "+212528852525",
+      source: "https://www.marocmedecin.com/dr/saila-argane-14001244"
+    },
+    {
+      name: "Dr Mohamed Lahmer",
+      specialty: "general",
+      city: "taroudant",
+      address: "5, rue Al Masjid, immeuble Aamrane, Taroudant",
+      phone: "05 28 85 00 38",
+      tel: "+212528850038",
+      source: "https://www.marocmedecin.com/medecin/medecin-lahmer-mohamed-1248.htm"
+    },
+    {
+      name: "Dr Abdelaziz Hanifa",
+      specialty: "general",
+      city: "taroudant",
+      address: "Cité Rabha n°134, 1er étage, Taroudant",
+      phone: "05 28 52 11 33",
+      tel: "+212528521133",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/taroudant"
+    },
+    {
+      name: "Dr Abdelfattah Lakhnati",
+      specialty: "general",
+      city: "taroudant",
+      address: "Avenue Mokhtar Soussi, Lablalia, 1er étage, Taroudant",
+      phone: "06 76 76 10 28",
+      tel: "+212676761028",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/taroudant"
+    },
+    {
+      name: "Dr Ahmed Chaouki",
+      specialty: "general",
+      city: "taroudant",
+      address: "202, rue Bir Anzarane, Taroudant",
+      phone: "05 28 85 31 82",
+      tel: "+212528853182",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/taroudant"
+    },
+    {
+      name: "Dr Zohra Belhamid",
+      specialty: "general",
+      city: "taroudant",
+      address: "42, lotissement Salam A, Aït Iaaza, Taroudant",
+      phone: "05 28 53 61 58",
+      tel: "+212528536158",
+      source: "https://www.marocmedecin.com/medecin/medecin-generaliste/taroudant"
+    },
+    {
+      name: "Dr Tarbi Amina",
+      specialty: "gynecology",
+      city: "taroudant",
+      address: "Immeuble Chrif n°2, 1er étage, Bab Zorgan, Taroudant",
+      phone: "05 28 85 04 04",
+      tel: "+212528850404",
+      source: "https://www.marocmedecin.com/medecin/gynecologue-obstetricien/taroudant"
+    },
+    {
+      name: "Dr Mehdi ElMoujahid",
+      specialty: "gynecology",
+      city: "taroudant",
+      address: "Rue Mokhtar Soussi, clinique des Orangers, Taroudant",
+      phone: "05 28 85 42 00",
+      tel: "+212528854200",
+      source: "https://www.marocmedecin.com/medecin/gynecologue-obstetricien/taroudant"
+    },
+    {
+      name: "Dr Sara Aaskri",
+      specialty: "general",
+      city: "lqliaa",
+      address: "Cabinet au centre d’Aït Amira, environ 14 km de Lqliâa; route principale près du souk El Khmis",
+      phone: "07 50 19 08 90",
+      tel: "+212750190890",
+      source: "https://draaskrisara.ma/fr/medecin-lqliaa/"
+    },
+    {
+      name: "Pr Hind Serhane",
+      specialty: "pneumology",
+      city: "agadir",
+      facilityKey: "doctors.affiliation.fmpaChu",
+      address: "Agadir — affiliation publiée dans le programme professionnel cité",
+      source: "https://appm-congres.ma/wp-content/uploads/2026/03/Programme-APPM-2026-1.pdf",
+      facilitySource: "https://fmpa.uiz.ac.ma/"
+    },
+    {
+      name: "Pr El Fane Mouna",
+      specialty: "infectious",
+      city: "agadir",
+      facilityKey: "doctors.affiliation.fmpa",
+      address: "Agadir — affiliation publiée dans le programme professionnel cité",
+      source: "https://smalmi.info/wp-content/uploads/2025/05/SMALMI_congre_2025.pdf",
+      facilitySource: "https://fmpa.uiz.ac.ma/"
+    },
+    {
+      name: "Dr Amal Touiti",
+      specialty: "endocrinology",
+      city: "agadir",
+      address: "Borj Alhikma, Bureau N11, 3ème étage, Avenue Hassan 1er, 80000 Agadir",
+      phone: "05 28 21 33 23",
+      tel: "+212528213323",
+      source: "https://www.marocmedecin.com/dr/amal-touiti-1000002308"
+    },
+    {
+      name: "Dr Samia Issaoui",
+      specialty: "pediatrics",
+      city: "agadir",
+      address: "Avenue Hassan II, Immeuble Ifrane 3, N°21, 3ème étage, 80000 Agadir",
+      phone: "05 28 84 24 73",
+      tel: "+212528842473",
+      source: "https://www.marocmedecin.com/dr/samia-issaoui-14006167"
+    },
+    {
+      name: "Dr Abdelfettah Rami",
+      specialty: "cardiology",
+      city: "agadir",
+      address: "Rue Marrakech, angle Rue Massa, Immeuble Arsalane, 2ème étage, 80000 Agadir",
+      phone: "05 28 82 10 50",
+      tel: "+212528821050",
+      source: "https://www.marocmedecin.com/dr/abdelfettah-rami-14002095"
+    },
+    {
+      name: "Dr Rachid Bouchama",
+      specialty: "surgery",
+      city: "marrakech",
+      address: "Hôpital Militaire Avicenne, Marrakech",
+      phone: "05 24 43 90 72",
+      tel: "+212524439072",
+      source: "https://santeaumaroc.com/praticiens/rachid-bouchama"
     }
   ];
-})();
+
+  // The following school directory is intentionally separate from practitioner listings.
+  root.HealthChatMedicalSchools = [
+    {
+      nameKey: "doctors.school.fmpa",
+      detailKey: "doctors.school.fmpaDetail",
+      address: "Quartier Tilila, BP 7519, Agadir Al Fidia 80060",
+      phone: "+212 528 227170",
+      tel: "+212528227170",
+      website: "https://fmpa.uiz.ac.ma/",
+      source: "https://www.uiz.ac.ma/fr/faculte-de-medecine-et-de-pharmacie-agadir"
+    },
+    {
+      nameKey: "doctors.school.upssa",
+      detailKey: "doctors.school.upssaDetail",
+      address: "Cité El Qods, Route nationale N1, Agadir",
+      phone: "+212 528 253636",
+      tel: "+212528253636",
+      website: "https://upssa.ac.ma/service/faculte-de-medecine/",
+      source: "https://upssa.ac.ma/"
+    },
+    {
+      nameKey: "doctors.school.um6ss",
+      detailKey: "doctors.school.um6ssDetail",
+      phone: "+212 701 071120",
+      tel: "+212701071120",
+      website: "https://um6ss.ma/",
+      source: "https://um6ss.ma/wp-content/uploads/2025/01/Brochure-Faculte-Mohammed-VI-de-Medecine-FR-2025-bd.pdf"
+    }
+  ];
+  if (typeof module === "object" && module.exports) {
+    module.exports = {
+      doctors: root.HealthChatDoctors,
+      medicalSchools: root.HealthChatMedicalSchools
+    };
+  }
+})(typeof window !== "undefined" ? window : globalThis);
