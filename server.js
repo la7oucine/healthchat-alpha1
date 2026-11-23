@@ -318,6 +318,8 @@ app.post("/api/doctors/nearby", rateLimit, async (req, res) => {
     return res.status(400).json({ errorCode: "INVALID_LOCATION" });
   }
   const languageCode = ["en", "fr", "ar"].includes(req.body && req.body.language) ? req.body.language : "en";
+  const requestedRadius = Number(req.body && req.body.radiusMeters);
+  const radius = Number.isFinite(requestedRadius) ? Math.max(1000, Math.min(50000, requestedRadius)) : 5000;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
@@ -335,7 +337,7 @@ app.post("/api/doctors/nearby", rateLimit, async (req, res) => {
         rankPreference: "DISTANCE",
         languageCode,
         regionCode: "MA",
-        locationRestriction: { circle: { center: { latitude, longitude }, radius: 5000 } }
+        locationRestriction: { circle: { center: { latitude, longitude }, radius } }
       })
     });
     if (!googleResponse.ok) return res.status(502).json({ errorCode: "MAPS_SEARCH_FAILED" });

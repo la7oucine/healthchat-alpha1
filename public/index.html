@@ -287,6 +287,10 @@
             <div>
               <h3 id="doctor-nearby-title" data-i18n="doctors.nearbyTitle">Nearby map search</h3>
               <p data-i18n="doctors.nearbyPrivacy">Your location is sent through HealthChat to Google for this search only; it is not saved by HealthChat.</p>
+              <label class="doctor-nearby-radius-label" for="doctor-nearby-radius" data-i18n="doctors.radiusLabel">Search distance</label>
+              <select id="doctor-nearby-radius" class="doctor-specialty-filter">
+                <option value="1000" data-i18n="doctors.radius1">1 km</option><option value="3000" data-i18n="doctors.radius3">3 km</option><option value="5000" selected data-i18n="doctors.radius5">5 km</option><option value="10000" data-i18n="doctors.radius10">10 km</option><option value="20000" data-i18n="doctors.radius20">20 km</option>
+              </select>
             </div>
             <button type="button" id="doctor-nearby-button" class="doctor-nearby-button" data-i18n="doctors.nearbyButton">Use my location</button>
           </div>
@@ -334,6 +338,10 @@
         </div>
         <p id="doctor-result-count" class="doctor-result-count" aria-live="polite"></p>
         <div id="doctor-results" class="doctor-results" aria-live="polite"></div>
+        <section class="doctor-saved-nearby-section" aria-labelledby="doctor-saved-nearby-title">
+          <h3 id="doctor-saved-nearby-title" class="doctor-schools-heading" data-i18n="doctors.savedNearby">Nearby doctors from your map searches</h3>
+          <div id="doctor-saved-nearby" class="doctor-results" aria-live="polite"></div>
+        </section>
         <nav id="doctor-pagination" class="doctor-pagination hidden" aria-label="Doctor pages" data-i18n-aria-label="doctors.pagination">
           <button type="button" id="doctor-page-prev" class="doctor-page-button" data-i18n="doctors.previousPage">Previous</button>
           <span id="doctor-page-status" class="doctor-page-status" aria-live="polite"></span>

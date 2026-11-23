@@ -66,6 +66,7 @@ chatEl.addEventListener("scroll", () => {
 const chatHistory = [];
 let isSending = false;
 let pendingAiLocation = null;
+let currentAiLocation = null;
 let aiLocationRequestId = 0;
 let reportWasAvailable = false;
 const savedChatsKey = "healthchatConversationHistory";
@@ -639,10 +640,6 @@ function requestAiLocation() {
     setAiLocationStatus("chat.locationReady");
     return;
   }
-  if (!window.HealthChatApi || !window.HealthChatApi.aiReady) {
-    setAiLocationStatus("chat.locationAiOffline", true);
-    return;
-  }
   if (!navigator.geolocation) {
     setAiLocationStatus("chat.locationUnavailable", true);
     return;
@@ -665,6 +662,7 @@ function requestAiLocation() {
           longitude,
           accuracyMeters: Number.isFinite(accuracy) ? accuracy : null
         };
+        currentAiLocation = pendingAiLocation;
         setAiLocationStatus("chat.locationReady");
       }
       aiLocationButton.disabled = false;
@@ -685,6 +683,10 @@ function requestAiLocation() {
 }
 
 aiLocationButton.addEventListener("click", requestAiLocation);
+// Ask once on entry; the operating system still requires the patient to grant permission.
+window.setTimeout(() => {
+  if (!pendingAiLocation && !aiLocationButton.disabled) requestAiLocation();
+}, 1200);
 aiLocationRemove.addEventListener("click", () => {
   pendingAiLocation = null;
   setAiLocationStatus("");
@@ -707,7 +709,7 @@ async function backendReply(locationForAi = null) {
         messages: buildPayloadMessages(),
         uiLanguage: getLanguage(),
         ...(patientProfile ? { patientProfile } : {}),
-        ...(locationForAi ? { patientLocation: locationForAi } : {}),
+        ...((currentAiLocation || locationForAi) ? { patientLocation: currentAiLocation || locationForAi } : {}),
         ...(window.HealthChatNearbyMapResults?.length ? { nearbyMapResults: window.HealthChatNearbyMapResults } : {})
       }),
       ...(controller ? { signal: controller.signal } : {})
@@ -721,6 +723,10 @@ async function backendReply(locationForAi = null) {
   } finally {
     if (timeout !== null) window.clearTimeout(timeout);
   }
+}
+
+function asksForNearbyDoctors(text) {
+  return /\b(near(?:by)?|near me|close to me|closest|nearest|around me)\b|\b(à proximité|près de moi|proche de moi|autour de moi)\b|بالقرب|قريب مني|قريبة مني/u.test(String(text || ""));
 }
 
 async function handleSend(text, attachments = [], userDraft = text, locationForAi = null) {
@@ -754,9 +760,15 @@ async function handleSend(text, attachments = [], userDraft = text, locationForA
   setLoading(true);
   try {
     const isAiResponse = Boolean(API_URL && window.HealthChatApi.aiReady);
+    let nearbySearchCompleted = false;
+    if (isAiResponse && asksForNearbyDoctors(text) && typeof window.HealthChatSearchNearbyDoctors === "function") {
+      window.HealthChatNearbyMapResults = await window.HealthChatSearchNearbyDoctors();
+      nearbySearchCompleted = true;
+    }
     const usedNearbyResults = isAiResponse && Boolean(window.HealthChatNearbyMapResults?.length);
     let reply = isAiResponse ? await backendReply(isLocationShared ? locationForAi : null) : await demoReply();
     if (usedNearbyResults) reply += "\n\n" + t("chat.nearbyUsed");
+    else if (nearbySearchCompleted) reply += "\n\n" + t("chat.nearbyUnavailable");
     addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
     chatHistory.push({ role: "assistant", content: reply });
     updateReportAvailability();
