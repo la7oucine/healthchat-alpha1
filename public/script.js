@@ -608,11 +608,18 @@ function readPatientAiProfile() {
 }
 
 // REAL MODE reply: calls your backend
-async function backendReply() {
+async function backendReply(useNearbyResults = false) {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timeout = controller ? window.setTimeout(() => controller.abort(), 60000) : null;
   try {
     const patientProfile = readPatientAiProfile();
+    let nearbyResults = [];
+    if (useNearbyResults) {
+      nearbyResults = Array.isArray(window.HealthChatNearbyMapResults) ? window.HealthChatNearbyMapResults : [];
+      if (!nearbyResults.length) {
+        try { nearbyResults = JSON.parse(localStorage.getItem("healthchatNearbyDoctorListings") || "[]"); } catch (_) {}
+      }
+    }
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -620,7 +627,7 @@ async function backendReply() {
         messages: buildPayloadMessages(),
         uiLanguage: getLanguage(),
         ...(patientProfile ? { patientProfile } : {}),
-        ...(window.HealthChatNearbyMapResults?.length ? { nearbyMapResults: window.HealthChatNearbyMapResults } : {})
+        ...(nearbyResults.length ? { nearbyMapResults: nearbyResults.slice(0, 10) } : {})
       }),
       ...(controller ? { signal: controller.signal } : {})
     });
@@ -668,16 +675,13 @@ async function handleSend(text, attachments = [], userDraft = text) {
   setLoading(true);
   try {
     const isAiResponse = Boolean(API_URL && window.HealthChatApi.aiReady);
-    let nearbySearchCompleted = false;
-    if (isAiResponse && asksForNearbyDoctors(text) && typeof window.HealthChatSearchNearbyDoctors === "function") {
-      window.HealthChatNearbyMapResults = [];
-      window.HealthChatNearbyMapResults = await window.HealthChatSearchNearbyDoctors();
-      nearbySearchCompleted = true;
+    const wantsNearbyDoctors = asksForNearbyDoctors(text);
+    if (wantsNearbyDoctors && !window.HealthChatNearbyMapResults?.length) {
+      try { window.HealthChatNearbyMapResults = JSON.parse(localStorage.getItem("healthchatNearbyDoctorListings") || "[]"); } catch (_) { window.HealthChatNearbyMapResults = []; }
     }
-    const usedNearbyResults = isAiResponse && Boolean(window.HealthChatNearbyMapResults?.length);
-    let reply = isAiResponse ? await backendReply() : await demoReply();
+    let reply = isAiResponse ? await backendReply(wantsNearbyDoctors) : await demoReply();
+    const usedNearbyResults = isAiResponse && wantsNearbyDoctors && Boolean(window.HealthChatNearbyMapResults?.length);
     if (usedNearbyResults) reply += "\n\n" + t("chat.nearbyUsed");
-    else if (nearbySearchCompleted) reply += "\n\n" + t("chat.nearbyDirectoryFallback");
     addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
     chatHistory.push({ role: "assistant", content: reply });
     updateReportAvailability();
