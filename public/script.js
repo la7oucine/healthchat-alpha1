@@ -762,13 +762,14 @@ async function handleSend(text, attachments = [], userDraft = text, locationForA
     const isAiResponse = Boolean(API_URL && window.HealthChatApi.aiReady);
     let nearbySearchCompleted = false;
     if (isAiResponse && asksForNearbyDoctors(text) && typeof window.HealthChatSearchNearbyDoctors === "function") {
+      window.HealthChatNearbyMapResults = [];
       window.HealthChatNearbyMapResults = await window.HealthChatSearchNearbyDoctors();
       nearbySearchCompleted = true;
     }
     const usedNearbyResults = isAiResponse && Boolean(window.HealthChatNearbyMapResults?.length);
     let reply = isAiResponse ? await backendReply(isLocationShared ? locationForAi : null) : await demoReply();
     if (usedNearbyResults) reply += "\n\n" + t("chat.nearbyUsed");
-    else if (nearbySearchCompleted) reply += "\n\n" + t("chat.nearbyUnavailable");
+    else if (nearbySearchCompleted) reply += "\n\n" + t("chat.nearbyDirectoryFallback");
     addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
     chatHistory.push({ role: "assistant", content: reply });
     updateReportAvailability();
