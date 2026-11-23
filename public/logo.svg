@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">HealthChat</title>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="#0a5ce4"/>
+  <path d="M256 392c-22-20-117-94-117-176 0-47 31-77 73-77 21 0 37 11 48 31 10-20 28-31 49-31 44 0 71 31 71 77 0 82-104 160-124 176Z" fill="#fff"/>
+  <path d="M139 267h74l22-40 22 77 25-61 14 24h82" fill="none" stroke="#0a5ce4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316 175h17v17h17v17h-17v17h-17v-17h-17v-17h17z" fill="#08bfc4"/>
+</svg>

@@ -1783,7 +1783,7 @@
 
     const brand = el("div", "report-brand");
     const logo = document.createElement("img");
-    logo.src = "logo.png?v=heart-blue-1";
+    logo.src = "logo.svg?v=simple-blue-1";
     logo.alt = "HealthChat";
     brand.appendChild(logo);
     const brandText = el("div", "report-brand-text");
