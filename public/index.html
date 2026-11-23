@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=simple-blue-1" />
   <link rel="stylesheet" href="features.css?v=doctor-nearby-1" />
   <link rel="stylesheet" href="responsive.css?v=web-wrapper-2" />
-  <link rel="stylesheet" href="theme.css?v=doctor-nearby-1" />
+  <link rel="stylesheet" href="theme.css?v=ai-profile-gps-tabs-2" />
 </head>
 <body>
   <div id="opening-splash" class="opening-splash" aria-hidden="true">
@@ -226,6 +226,10 @@
 
      <div id="attach-tray" class="attach-tray hidden" aria-live="polite"></div>
      <div id="attach-note" class="attach-note hidden" aria-live="polite"></div>
+     <div id="ai-location-status" class="ai-location-status hidden" role="status" aria-live="polite">
+       <span id="ai-location-status-text"></span>
+       <button type="button" id="ai-location-remove" class="ai-location-remove hidden" aria-label="Remove shared location" title="Remove shared location" data-i18n-aria-label="chat.locationRemove" data-i18n-title="chat.locationRemove">×</button>
+     </div>
      <div id="message-edit-banner" class="message-edit-banner hidden" role="status" aria-live="polite">
        <div class="message-edit-copy">
          <strong data-i18n="chat.editingMessage">Editing your message</strong>
@@ -242,6 +246,7 @@
           <div class="attachment-menu hidden" id="attachment-menu" role="group" aria-label="Attachment options" data-i18n-aria-label="chat.attachmentMenu">
             <button type="button" id="btn-add-file" class="attachment-option" aria-label="Choose a photo or PDF" data-i18n-aria-label="chat.attach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6v11.5a4.5 4.5 0 0 1-9 0V5a3 3 0 0 1 6 0v11.5a1.5 1.5 0 0 1-3 0V6H9v10.5a3.5 3.5 0 0 0 7 0V5a5 5 0 0 0-10 0v12.5a6.5 6.5 0 0 0 13 0V6h-2.5Z"/></svg><span data-i18n="chat.attach">Attach a photo or PDF (lab results, ECG...)</span></button>
             <button type="button" id="btn-camera" class="attachment-option" aria-label="Take a photo" data-i18n-aria-label="chat.camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="chat.camera">Take a photo</span></button>
+            <button type="button" id="btn-share-location-ai" class="attachment-option" aria-label="Share GPS with AI once" data-i18n-aria-label="chat.shareLocation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="chat.shareLocation">Share GPS with AI once</span></button>
           </div>
         </div>
       </div>
@@ -270,24 +275,25 @@
         <div class="doctor-title-group"><span class="space-indicator doctor-space-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/></svg></span><div><h2 id="doctor-workspace-title" data-i18n="doctors.title">Find a doctor in Souss-Massa</h2></div></div>
       </div>
       <p class="doctor-intro" data-i18n="roles.doctorIntro">Search doctors and clinics in Agadir, Inezgane, and Ait Melloul.</p>
-      <section class="doctor-nearby-panel" aria-labelledby="doctor-nearby-title">
-        <div class="doctor-nearby-heading">
-          <div>
-            <h3 id="doctor-nearby-title" data-i18n="doctors.nearbyTitle">Doctors near me</h3>
-            <p data-i18n="doctors.nearbyPrivacy">Your location is sent to Google only for this search and is not saved by HealthChat.</p>
-          </div>
-          <button type="button" id="doctor-nearby-button" class="doctor-nearby-button" data-i18n="doctors.nearbyButton">Use my location</button>
-        </div>
-        <p id="doctor-nearby-status" class="doctor-nearby-status" role="status" aria-live="polite"></p>
-        <div id="doctor-nearby-results" class="doctor-nearby-results" aria-live="polite"></div>
-        <p class="doctor-google-attribution" translate="no" aria-label="Google Maps attribution">Google Maps</p>
-      </section>
       <div class="doctor-directory-tabs" role="tablist" aria-label="Doctor directory sections" data-i18n-aria-label="doctors.sections">
+        <button type="button" class="doctor-directory-tab" id="doctor-tab-nearby" role="tab" aria-selected="false" aria-controls="doctor-nearby-panel" data-doctor-category="nearby" data-i18n="doctors.tabNearby">Nearby map</button>
         <button type="button" class="doctor-directory-tab is-active" id="doctor-tab-practitioners" role="tab" aria-selected="true" aria-controls="doctor-directory-panel" data-doctor-category="doctors" data-i18n="doctors.tabDoctors">Doctors</button>
         <button type="button" class="doctor-directory-tab" id="doctor-tab-chu" role="tab" aria-selected="false" aria-controls="doctor-directory-panel" data-doctor-category="chu" data-i18n="doctors.tabChu">CHU doctors</button>
         <button type="button" class="doctor-directory-tab" id="doctor-tab-schools" role="tab" aria-selected="false" aria-controls="doctor-schools-panel" data-doctor-category="schools" data-i18n="doctors.tabSchools">Study medicine</button>
       </div>
       <div class="doctor-directory-body">
+        <section id="doctor-nearby-panel" class="doctor-nearby-panel hidden" role="tabpanel" aria-labelledby="doctor-tab-nearby">
+          <div class="doctor-nearby-heading">
+            <div>
+              <h3 id="doctor-nearby-title" data-i18n="doctors.nearbyTitle">Nearby map search</h3>
+              <p data-i18n="doctors.nearbyPrivacy">Your location is sent through HealthChat to Google for this search only; it is not saved by HealthChat.</p>
+            </div>
+            <button type="button" id="doctor-nearby-button" class="doctor-nearby-button" data-i18n="doctors.nearbyButton">Use my location</button>
+          </div>
+          <p id="doctor-nearby-status" class="doctor-nearby-status" role="status" aria-live="polite"></p>
+          <div id="doctor-nearby-results" class="doctor-nearby-results" aria-live="polite"></div>
+          <p class="doctor-google-attribution" translate="no" aria-label="Google Maps attribution">Google Maps</p>
+        </section>
         <div id="doctor-directory-panel" role="tabpanel" aria-labelledby="doctor-tab-practitioners">
         <article id="doctor-chu-info" class="doctor-chu-info hidden">
           <div>
@@ -473,7 +479,7 @@
         <button type="button" id="profile-close" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button>
       </div>
       <form id="patient-profile-form" class="modal-body profile-form" autocomplete="off">
-        <p class="profile-privacy-note" data-i18n="profile.privacy">Only your name, age, sex, and optional photo are saved in this browser. They are not added to chat messages.</p>
+        <p class="profile-privacy-note" data-i18n="profile.privacy">Your name, age, sex, and city are sent to AI with chats. Your birth date and photo stay on this device. GPS is shared only with one message after you tap Share GPS.</p>
         <p id="profile-legacy-note" class="profile-privacy-note profile-legacy-note hidden" data-i18n="profile.legacyNotice">Detailed health details from an older version are no longer used. Clear the profile to remove them from this browser.</p>
         <div class="profile-photo-field">
           <div class="profile-photo-preview">
@@ -567,6 +573,6 @@
 
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden />
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
-  <script src="native-bootstrap.js?v=doctor-nearby-1"></script>
+  <script src="native-bootstrap.js?v=ai-profile-gps-tabs-2"></script>
 </body>
 </html>

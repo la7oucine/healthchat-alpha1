@@ -3002,6 +3002,7 @@ html[data-color-theme="amoled"] .disclaimer-agree { background: #fff; color: #15
   background: var(--surface);
   box-shadow: 0 7px 20px rgba(12, 46, 55, .06);
 }
+.doctor-directory-body > .doctor-nearby-panel { width: 100%; margin: 0 auto 10px; }
 .doctor-nearby-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .doctor-nearby-heading h3 { margin: 0; color: var(--text); font-size: .98rem; }
 .doctor-nearby-heading p { max-width: 440px; margin: 4px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
@@ -3038,9 +3039,34 @@ html[data-color-theme="amoled"] .doctor-nearby-card { border-color: var(--outlin
 html[data-theme="dark"] .doctor-nearby-button,
 html[data-color-theme="amoled"] .doctor-nearby-button { background: #fff; color: #151719; }
 @media (max-width: 639px) {
-  .doctor-nearby-panel { margin-inline: 12px; padding: 13px; }
+  .doctor-nearby-panel { margin-inline: 0; padding: 13px; }
   .doctor-nearby-heading { align-items: stretch; flex-direction: column; }
   .doctor-nearby-button { width: 100%; }
+}
+
+.ai-location-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 12px 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--outline);
+  border-radius: 13px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: .76rem;
+  line-height: 1.4;
+}
+.ai-location-status.is-error { border-color: color-mix(in srgb, var(--danger) 30%, var(--outline)); color: var(--danger); }
+.ai-location-remove { flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.message-location-shared { display: block; width: fit-content; margin-top: 7px; padding: 4px 8px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 999px; font-size: .7rem; line-height: 1.2; opacity: .86; }
+html[data-theme="dark"] .ai-location-status,
+html[data-color-theme="amoled"] .ai-location-status { border-color: var(--outline); background: var(--surface-soft); }
+html[data-theme="dark"] .ai-location-remove,
+html[data-color-theme="amoled"] .ai-location-remove { background: var(--surface); color: var(--text); }
+@media (max-width: 420px) {
+  .ai-location-status { margin-inline: 8px; }
 }
 
 /* A clear, low intensity urgent entry point at the foot of the home screen. */

@@ -34,13 +34,21 @@ const messageEditBanner = document.getElementById("message-edit-banner");
 const messageEditError = document.getElementById("message-edit-error");
 const sendBtn = document.getElementById("send");
 const attachTrayEl = document.getElementById("attach-tray");
+const aiLocationButton = document.getElementById("btn-share-location-ai");
+const aiLocationStatus = document.getElementById("ai-location-status");
+const aiLocationStatusText = document.getElementById("ai-location-status-text");
+const aiLocationRemove = document.getElementById("ai-location-remove");
+const attachmentMenu = document.getElementById("attachment-menu");
+const attachButton = document.getElementById("btn-attach");
 const typingEl = document.getElementById("typing");
 const loadingControls = [
   inputEl,
   sendBtn,
   document.getElementById("btn-attach"),
   document.getElementById("btn-add-file"),
-  document.getElementById("btn-camera")
+  document.getElementById("btn-camera"),
+  aiLocationButton,
+  aiLocationRemove
 ].filter(Boolean);
 const t = (key, values) => window.HealthChatI18n.t(key, values);
 const getLanguage = () => window.HealthChatI18n.getLanguage();
@@ -57,6 +65,8 @@ chatEl.addEventListener("scroll", () => {
 // Conversation history sent to the backend
 const chatHistory = [];
 let isSending = false;
+let pendingAiLocation = null;
+let aiLocationRequestId = 0;
 let reportWasAvailable = false;
 const savedChatsKey = "healthchatConversationHistory";
 const maxSavedChats = 24;
@@ -138,7 +148,10 @@ document.getElementById("message-edit-cancel").addEventListener("click", () => {
   inputEl.focus({ preventScroll: true });
 });
 window.addEventListener("healthchat:workspacechange", (event) => {
-  if (event.detail?.role !== "patient") cancelPendingMessageEdit(true);
+  if (event.detail?.role !== "patient") {
+    cancelPendingMessageEdit(true);
+    clearPendingAiLocation();
+  }
 });
 
 function persistCurrentConversation() {
@@ -147,6 +160,7 @@ function persistCurrentConversation() {
     .map((message) => ({
       role: message.role,
       content: String(message.content || "").slice(0, maxSavedMessageLength),
+      ...(message.role === "user" && message.locationShared === true ? { locationShared: true } : {}),
       ...(message.role === "user" ? { displayContent: String(message.displayContent ?? message.content ?? "").slice(0, maxSavedMessageLength) } : {}),
       ...(message.role === "notice" ? { displayType: "emergency" } : {})
     }));
@@ -178,6 +192,7 @@ function persistCurrentConversation() {
 }
 
 function resetChatView() {
+  clearPendingAiLocation();
   cancelPendingMessageEdit(false);
   inputEl.value = "";
   resizeMessageInput();
@@ -191,6 +206,7 @@ function resetChatView() {
 
 function openSavedConversation(id) {
   if (isSending) return false;
+  clearPendingAiLocation();
   cancelPendingMessageEdit(false);
   inputEl.value = "";
   resizeMessageInput();
@@ -204,6 +220,7 @@ function openSavedConversation(id) {
     .map((message) => ({
       role: message.role,
       content: String(message.content || ""),
+      ...(message.locationShared === true ? { locationShared: true } : {}),
       ...(typeof message.displayContent === "string" ? { displayContent: message.displayContent } : {}),
       ...(message.role === "notice" ? { displayType: "emergency" } : {})
     })));
@@ -211,7 +228,7 @@ function openSavedConversation(id) {
   if (chatHistory.length) {
     chatHistory.forEach((message, index) => {
       const type = message.role === "user" ? "user" : message.role === "notice" ? "emergency" : "bot";
-      addMessage(message.role === "user" ? (message.displayContent ?? message.content) : message.content, type, null, { messageIndex: index });
+      addMessage(message.role === "user" ? (message.displayContent ?? message.content) : message.content, type, null, { messageIndex: index, locationShared: message.locationShared === true });
     });
   } else {
     activeConversationId = null;
@@ -349,7 +366,7 @@ function renderCurrentConversation() {
     chatHistory.forEach((message, index) => {
       const type = message.role === "user" ? "user" : message.role === "notice" ? "emergency" : "bot";
       const text = message.role === "user" ? (message.displayContent ?? message.content) : message.content;
-      addMessage(text, type, null, { messageIndex: index });
+      addMessage(text, type, null, { messageIndex: index, locationShared: message.locationShared === true });
     });
   }
   reportWasAvailable = false;
@@ -424,6 +441,13 @@ function addMessage(text, type, translationKey, options = {}) {
   div.textContent = text;
   if (Number.isInteger(options.messageIndex)) div.dataset.messageIndex = String(options.messageIndex);
   if (translationKey) div.dataset.i18n = translationKey;
+  if (type === "user" && options.locationShared === true) {
+    const locationMarker = document.createElement("span");
+    locationMarker.className = "message-location-shared";
+    locationMarker.dataset.i18n = "chat.locationIncluded";
+    locationMarker.textContent = t("chat.locationIncluded");
+    div.appendChild(locationMarker);
+  }
   if (type === "bot" && options.aiResponse) {
     const sourceMeta = document.createElement("div");
     sourceMeta.className = "response-source-meta";
@@ -574,25 +598,117 @@ function demoReply() {
   });
 }
 
+const savedProfileCities = new Set(["agadir", "inezgane", "aitMelloul", "lqliaa", "biougra", "taroudant", "marrakech"]);
+
+function readPatientAiProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("healthchatPatientProfile") || "null");
+    if (!saved || typeof saved !== "object") return null;
+    const profile = {};
+    const name = typeof saved.name === "string" ? saved.name.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80) : "";
+    const age = Number(saved.age);
+    const sex = typeof saved.sex === "string" ? saved.sex.trim().toLowerCase() : "";
+    if (name) profile.name = name;
+    if (Number.isInteger(age) && age >= 18 && age <= 120) profile.age = age;
+    if (sex === "male" || sex === "female") profile.sex = sex;
+    if (savedProfileCities.has(saved.city)) profile.city = saved.city;
+    return Object.keys(profile).length ? profile : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function setAiLocationStatus(key, isError = false) {
+  aiLocationStatus.dataset.i18n = key || "";
+  aiLocationStatusText.textContent = key ? t(key) : "";
+  aiLocationStatus.classList.toggle("hidden", !key);
+  aiLocationStatus.classList.toggle("is-error", Boolean(isError));
+  aiLocationRemove.classList.toggle("hidden", !pendingAiLocation);
+}
+
+function clearPendingAiLocation() {
+  aiLocationRequestId += 1;
+  pendingAiLocation = null;
+  aiLocationButton.disabled = false;
+  setAiLocationStatus("");
+}
+
+function requestAiLocation() {
+  if (isSending || aiLocationButton.disabled) return;
+  if (pendingAiLocation) {
+    setAiLocationStatus("chat.locationReady");
+    return;
+  }
+  if (!window.HealthChatApi || !window.HealthChatApi.aiReady) {
+    setAiLocationStatus("chat.locationAiOffline", true);
+    return;
+  }
+  if (!navigator.geolocation) {
+    setAiLocationStatus("chat.locationUnavailable", true);
+    return;
+  }
+  if (attachmentMenu) attachmentMenu.classList.add("hidden");
+  if (attachButton) attachButton.setAttribute("aria-expanded", "false");
+  if (attachButton) attachButton.focus({ preventScroll: true });
+  aiLocationButton.disabled = true;
+  const requestId = ++aiLocationRequestId;
+  setAiLocationStatus("chat.locationGetting");
+  try {
+    navigator.geolocation.getCurrentPosition((position) => {
+      if (requestId !== aiLocationRequestId) return;
+      const { latitude, longitude, accuracy } = position.coords;
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        setAiLocationStatus("chat.locationFailed", true);
+      } else {
+        pendingAiLocation = {
+          latitude,
+          longitude,
+          accuracyMeters: Number.isFinite(accuracy) ? accuracy : null
+        };
+        setAiLocationStatus("chat.locationReady");
+      }
+      aiLocationButton.disabled = false;
+    }, (error) => {
+      if (requestId !== aiLocationRequestId) return;
+      const key = error && error.code === 1
+        ? "chat.locationPermissionDenied"
+        : error && error.code === 2 ? "chat.locationUnavailable" : "chat.locationFailed";
+      setAiLocationStatus(key, true);
+      aiLocationButton.disabled = false;
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  } catch (_) {
+    if (requestId === aiLocationRequestId) {
+      setAiLocationStatus("chat.locationFailed", true);
+      aiLocationButton.disabled = false;
+    }
+  }
+}
+
+aiLocationButton.addEventListener("click", requestAiLocation);
+aiLocationRemove.addEventListener("click", () => {
+  pendingAiLocation = null;
+  setAiLocationStatus("");
+});
+window.addEventListener("healthchat:languagechange", () => {
+  const currentKey = aiLocationStatus.dataset.i18n;
+  if (currentKey) setAiLocationStatus(currentKey, aiLocationStatus.classList.contains("is-error"));
+});
+
 // REAL MODE reply: calls your backend
-async function backendReply() {
+async function backendReply(locationForAi = null) {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timeout = controller ? window.setTimeout(() => controller.abort(), 60000) : null;
   try {
-    const latestUserMessage = [...chatHistory].reverse().find((message) => message && message.role === "user");
-    const latestText = String(latestUserMessage && (latestUserMessage.displayContent || latestUserMessage.content) || "");
-    const asksAboutDoctors = /\b(?:doctor|doctors|physician|clinic|clinics|hospital|hospitals|nearby|near me|médecin|médecins|docteur|docteure|clinique|hôpital|hôpitaux|tbib)\b|طبيب|طبيبة|أطباء|مستشفى|عيادة|قريب/iu.test(latestText);
-    let patientCity = "";
-    if (asksAboutDoctors) {
-      try {
-        const profile = JSON.parse(localStorage.getItem("healthchatPatientProfile") || "null");
-        if (profile && ["agadir", "inezgane", "aitMelloul", "lqliaa", "biougra", "taroudant", "marrakech"].includes(profile.city)) patientCity = profile.city;
-      } catch (_) {}
-    }
+    const patientProfile = readPatientAiProfile();
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: buildPayloadMessages(), uiLanguage: getLanguage(), ...(patientCity ? { patientCity } : {}) }),
+      body: JSON.stringify({
+        messages: buildPayloadMessages(),
+        uiLanguage: getLanguage(),
+        ...(patientProfile ? { patientProfile } : {}),
+        ...(locationForAi ? { patientLocation: locationForAi } : {})
+      }),
       ...(controller ? { signal: controller.signal } : {})
     });
     if (!res.ok) throw new Error("Server error " + res.status);
@@ -606,12 +722,20 @@ async function backendReply() {
   }
 }
 
-async function handleSend(text, attachments = [], userDraft = text) {
+async function handleSend(text, attachments = [], userDraft = text, locationForAi = null) {
   const welcomeActions = chatEl.querySelector(".checkin-launchers");
   if (welcomeActions) welcomeActions.remove();
+  const isLocationShared = Boolean(locationForAi && API_URL && window.HealthChatApi.aiReady);
   const messageIndex = chatHistory.length;
-  chatHistory.push({ role: "user", content: text + attachmentNote(attachments), displayContent: text, attachments });
-  const bubble = addMessage(text, "user", null, { messageIndex });
+  chatHistory.push({
+    role: "user",
+    content: text + attachmentNote(attachments),
+    displayContent: text,
+    attachments,
+    ...(isLocationShared ? { locationShared: true } : {})
+  });
+  const bubble = addMessage(text, "user", null, { messageIndex, locationShared: isLocationShared });
+  if (locationForAi && !isLocationShared) setAiLocationStatus("chat.locationAiOffline", true);
   addAttachmentPreviews(bubble.parentElement, attachments);
   notifyConversationChanged();
 
@@ -629,7 +753,7 @@ async function handleSend(text, attachments = [], userDraft = text) {
   setLoading(true);
   try {
     const isAiResponse = Boolean(API_URL && window.HealthChatApi.aiReady);
-    const reply = isAiResponse ? await backendReply() : await demoReply();
+    const reply = isAiResponse ? await backendReply(isLocationShared ? locationForAi : null) : await demoReply();
     addMessage(reply, "bot", null, { aiResponse: isAiResponse, language: getLanguage(), messageIndex: chatHistory.length });
     chatHistory.push({ role: "assistant", content: reply });
     updateReportAvailability();
@@ -686,7 +810,10 @@ formEl.addEventListener("submit", (e) => {
   inputEl.value = "";
   resizeMessageInput();
   updateSendButtonAppearance();
-  handleSend(typed || t("chat.attachPrompt"), attachments, typed);
+  const locationForNextMessage = pendingAiLocation;
+  pendingAiLocation = null;
+  if (locationForNextMessage) setAiLocationStatus("");
+  handleSend(typed || t("chat.attachPrompt"), attachments, typed, locationForNextMessage);
 });
 
 // Enter sends, Shift+Enter makes a new line

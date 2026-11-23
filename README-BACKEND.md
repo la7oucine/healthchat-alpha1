@@ -26,4 +26,8 @@ The API key belongs on the Node.js server, never in `public/` or inside the APK.
 
 Google Maps results are fetched for display only and are not added to the AI directory or stored by HealthChat.
 
+## Patient profile and one-time GPS context
+
+AI chat requests include the saved patient name, age, sex, and selected city so the assistant can personalize replies and filter the bundled doctor directory. The photo and full birth date stay on the device. Patients can choose **Share GPS with AI** in the chat attachment menu; that sends the current coordinates with the next AI message only. Coordinates are not saved in chat history or by the HealthChat server. The Nearby map tab is a separate Google Maps search.
+
 If health reports `"aiReady":false`, the key is missing from Render or the service has not restarted after saving it. The health endpoint never returns the key itself. Chat and report requests use the same backend.

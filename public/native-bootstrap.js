@@ -52,10 +52,10 @@
 
   const scripts = [
     "api-config.js?v=web-wrapper-2",
-    "i18n.js?v=doctor-nearby-1",
-    "script.js?v=doctor-nearby-1",
+    "i18n.js?v=ai-profile-gps-tabs-2",
+    "script.js?v=ai-profile-gps-tabs-2",
     "doctors.js?v=doctor-nearby-1",
-    "features.js?v=doctor-nearby-1",
+    "features.js?v=ai-profile-gps-tabs-2",
     "media.js?v=web-wrapper-2"
   ];
   for (const src of scripts) {

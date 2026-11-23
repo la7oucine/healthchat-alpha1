@@ -1207,6 +1207,7 @@
   const doctorFilter = $("doctor-specialty-filter");
   const doctorCityFilter = $("doctor-city-filter");
   const doctorResults = $("doctor-results");
+  const doctorNearbyPanel = $("doctor-nearby-panel");
   const doctorResultCount = $("doctor-result-count");
   const doctorPagination = $("doctor-pagination");
   const doctorPageStatus = $("doctor-page-status");
@@ -1444,7 +1445,7 @@
   }
 
   function setDoctorCategory(category) {
-    doctorCategory = ["doctors", "chu", "schools"].includes(category) ? category : "doctors";
+    doctorCategory = ["nearby", "doctors", "chu", "schools"].includes(category) ? category : "doctors";
     doctorTabs.forEach((tab) => {
       const selected = tab.dataset.doctorCategory === doctorCategory;
       tab.classList.toggle("is-active", selected);
@@ -1452,15 +1453,18 @@
       tab.tabIndex = selected ? 0 : -1;
     });
     const showSchools = doctorCategory === "schools";
-    doctorDirectoryPanel.classList.toggle("hidden", showSchools);
+    const showNearby = doctorCategory === "nearby";
+    doctorDirectoryPanel.classList.toggle("hidden", showSchools || showNearby);
     doctorSchoolsPanel.classList.toggle("hidden", !showSchools);
+    doctorNearbyPanel.classList.toggle("hidden", !showNearby);
     doctorChuInfo.classList.toggle("hidden", doctorCategory !== "chu");
     doctorDirectoryPanel.setAttribute("aria-labelledby", doctorCategory === "chu" ? "doctor-tab-chu" : "doctor-tab-practitioners");
-    const activePanel = showSchools ? doctorSchoolsPanel : doctorDirectoryPanel;
+    const activePanel = showNearby ? doctorNearbyPanel : showSchools ? doctorSchoolsPanel : doctorDirectoryPanel;
     activePanel.classList.remove("doctor-panel-enter");
     void activePanel.offsetWidth;
     activePanel.classList.add("doctor-panel-enter");
     doctorPage = 1;
+    if (showNearby) return;
     if (showSchools) renderMedicalSchools();
     else renderDoctors();
   }
