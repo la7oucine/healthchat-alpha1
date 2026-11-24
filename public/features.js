@@ -374,9 +374,14 @@
   });
 
   $("choose-patient").addEventListener("click", enterPatientSpace);
-  $("home-quick-symptom").addEventListener("click", (event) => enterPatientSpace(event.currentTarget, { promptKey: "checkin.symptomPrompt" }));
-  $("home-quick-test").addEventListener("click", (event) => enterPatientSpace(event.currentTarget, { promptKey: "checkin.testPrompt" }));
-  $("home-quick-visit").addEventListener("click", (event) => enterPatientSpace(event.currentTarget, { promptKey: "checkin.visitPrompt" }));
+  [
+    ["home-quick-symptom", "checkin.symptomPrompt"],
+    ["home-quick-test", "checkin.testPrompt"],
+    ["home-quick-visit", "checkin.visitPrompt"]
+  ].forEach(([id, promptKey]) => {
+    const quickAction = $(id);
+    if (quickAction) quickAction.addEventListener("click", (event) => enterPatientSpace(event.currentTarget, { promptKey }));
+  });
   $("home-urgent-chat").addEventListener("click", (event) => enterPatientSpace(event.currentTarget, { promptKey: "checkin.urgentPrompt" }));
   $("choose-doctor").addEventListener("click", () => showWorkspace("doctors"));
   spaceSwitch.addEventListener("click", () => {

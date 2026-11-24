@@ -89,28 +89,9 @@
 
     <section id="role-picker" class="role-picker" aria-labelledby="role-title">
       <div class="role-intro">
-        <p class="role-eyebrow" data-i18n="roles.welcomeEyebrow">HealthChat</p>
         <h2 id="role-title" tabindex="-1" aria-live="off"><span id="role-title-text" aria-hidden="true" data-i18n="roles.title">How can we help today?</span></h2>
-        <p data-i18n="roles.subtitle">Pick a quick start or choose a service.</p>
       </div>
       <p id="ai-check-status" class="ai-check-status hidden" role="status" aria-live="polite" data-i18n="ai.checking">Checking the AI assistant…</p>
-      <section class="home-quick-start" aria-labelledby="home-quick-start-title">
-        <h3 id="home-quick-start-title" data-i18n="home.quickStartTitle">Start with</h3>
-        <div class="home-quick-grid">
-          <button type="button" id="home-quick-symptom" class="home-quick-action">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
-            <span data-i18n="home.quickSymptom">Symptoms</span>
-          </button>
-          <button type="button" id="home-quick-test" class="home-quick-action">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6m-5 0v6l-4.5 8.2A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-2.8L14 9V3M8.5 15h7"/></svg>
-            <span data-i18n="home.quickTest">Test result</span>
-          </button>
-          <button type="button" id="home-quick-visit" class="home-quick-action">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4m8-4v4M3.5 10h17M12 13v5m-2.5-2.5h5"/></svg>
-            <span data-i18n="home.quickVisit">Doctor visit</span>
-          </button>
-        </div>
-      </section>
       <div class="role-cards">
         <button type="button" id="choose-patient" class="role-card">
           <span class="role-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4.2a2.5 2.5 0 0 1-2-2.3z"/><path d="M10 9h4M12 7v4"/></svg></span>
@@ -123,7 +104,7 @@
           <span class="role-arrow" aria-hidden="true">→</span>
         </button>
       </div>
-      <p class="role-footnote"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5z"/><circle cx="12" cy="15" r="1"/></svg><span data-i18n="roles.privacy">Chat history stays on this device. If AI is connected, messages and files go to its provider. Reports are shared only when you choose.</span></p>
+      <p class="role-footnote"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5z"/><circle cx="12" cy="15" r="1"/></svg><span data-i18n="roles.privacy">Chats stay on this device. Messages go to AI only when connected.</span></p>
       <button type="button" id="home-urgent-chat" class="home-urgent-chat">
         <span class="home-urgent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
         <span class="home-urgent-copy"><strong data-i18n="roles.urgentChat">Start an urgent chat</strong></span>
@@ -576,6 +557,6 @@
 
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden />
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
-  <script src="native-bootstrap.js?v=chat-gps-removed-map-range-3"></script>
+  <script src="native-bootstrap.js?v=home-simple-1"></script>
 </body>
 </html>
