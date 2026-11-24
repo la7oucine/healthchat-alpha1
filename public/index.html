@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=simple-blue-1" />
   <link rel="stylesheet" href="features.css?v=doctor-nearby-1" />
   <link rel="stylesheet" href="responsive.css?v=web-wrapper-2" />
-  <link rel="stylesheet" href="theme.css?v=chat-gps-removed-map-range-3" />
+  <link rel="stylesheet" href="theme.css?v=home-history-newchat-2" />
 </head>
 <body>
   <div id="opening-splash" class="opening-splash" aria-hidden="true">
@@ -104,6 +104,10 @@
           <span class="role-arrow" aria-hidden="true">→</span>
         </button>
       </div>
+      <div class="home-menu-actions">
+        <button type="button" id="home-new-chat" class="home-menu-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="history.newChat">New chat</span></button>
+        <button type="button" id="home-history" class="home-menu-action"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="history.title">Chat history</span></button>
+      </div>
       <p class="role-footnote"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5z"/><circle cx="12" cy="15" r="1"/></svg><span data-i18n="roles.privacy">Chats stay on this device. Messages go to AI only when connected.</span></p>
       <button type="button" id="home-urgent-chat" class="home-urgent-chat">
         <span class="home-urgent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
@@ -185,6 +189,7 @@
     </div>
 
     <nav id="patient-toolbar" class="toolbar" aria-label="Tools" data-i18n-aria-label="tools.label">
+      <button type="button" id="btn-new-chat" class="tool-btn new-chat-tool" aria-label="New chat" title="New chat" data-i18n-aria-label="history.newChat" data-i18n-title="history.newChat"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></button>
       <button type="button" id="btn-emergency-help" class="tool-btn emergency-tool">
         <span class="tool-icon emergency-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
         <span data-i18n="emergency.open">Urgent help</span>
@@ -536,27 +541,25 @@
           <button type="button" id="profile-clear" class="secondary-btn hidden" data-i18n="profile.clear">Clear saved profile</button>
           <button type="submit" id="profile-save" class="primary-btn" data-i18n="profile.save">Save profile</button>
         </div>
-        <section class="profile-history-section" aria-labelledby="history-title">
-          <div class="profile-history-head">
-            <div>
-              <h3 id="history-title" data-i18n="history.title">Chat history</h3>
-              <p class="history-subtitle" data-i18n="history.subtitle">Saved on this device only.</p>
-            </div>
-            <button type="button" id="history-new" class="secondary-btn" data-i18n="history.newChat">New chat</button>
-          </div>
-          <div class="history-tools">
-            <p class="history-privacy" data-i18n="history.privacy">Your chats are stored on this device. Clear them whenever you want.</p>
-            <button type="button" id="history-clear" class="secondary-btn hidden" data-i18n="history.clear">Clear history</button>
-          </div>
-          <p id="history-empty" class="history-empty" data-i18n="history.empty">No saved chats yet.</p>
-          <div id="history-list" class="history-list" aria-live="polite"></div>
-        </section>
       </form>
     </div>
   </div>
 
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <section class="modal history-popup-card">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-head"><h2 id="history-title" data-i18n="history.title">Chat history</h2><button type="button" class="close" data-close aria-label="Close" data-i18n-aria-label="common.close">×</button></div>
+      <div class="modal-body">
+        <div class="profile-history-head"><p class="history-subtitle" data-i18n="history.subtitle">Saved on this device only.</p><button type="button" id="history-new" class="secondary-btn" data-i18n="history.newChat">New chat</button></div>
+        <div class="history-tools"><p class="history-privacy" data-i18n="history.privacy">Your chats are stored on this device. Clear them whenever you want.</p><button type="button" id="history-clear" class="secondary-btn hidden" data-i18n="history.clear">Clear history</button></div>
+        <p id="history-empty" class="history-empty" data-i18n="history.empty">No saved chats yet.</p>
+        <div id="history-list" class="history-list" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
   <input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden />
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
-  <script src="native-bootstrap.js?v=home-simple-1"></script>
+  <script src="native-bootstrap.js?v=home-history-newchat-2"></script>
 </body>
 </html>

@@ -55,7 +55,7 @@
     "i18n.js?v=ai-profile-gps-tabs-2",
     "script.js?v=chat-gps-removed-map-range-3",
     "doctors.js?v=doctor-nearby-1",
-    "features.js?v=home-simple-1",
+    "features.js?v=home-history-newchat-2",
     "media.js?v=web-wrapper-2"
   ];
   for (const src of scripts) {

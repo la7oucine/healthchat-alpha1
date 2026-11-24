@@ -230,7 +230,7 @@
     doctorWorkspace.classList.add("hidden");
     spaceSwitch.classList.add("hidden");
     setHeaderMenuOpen(false);
-    [reportModal, settingsModal, profileModal, emergencyModal, safetyCheckModal, sourcesModal, reminderModal, voiceConsentModal].forEach((modal) => modal.classList.add("hidden"));
+    [reportModal, settingsModal, profileModal, historyModal, emergencyModal, safetyCheckModal, sourcesModal, reminderModal, voiceConsentModal].forEach((modal) => modal.classList.add("hidden"));
     window.dispatchEvent(new CustomEvent("healthchat:workspacechange", { detail: { role: null } }));
     animateView(rolePicker);
     animateRoleTitle();
@@ -415,6 +415,7 @@
   const reportModal = $("report-modal");
   const settingsModal = $("settings-modal");
   const profileModal = $("profile-modal");
+  const historyModal = $("history-modal");
   const modalOpeners = new WeakMap();
 
   function openModal(modal, opener = document.activeElement) {
@@ -443,7 +444,7 @@
     if (opener && opener.isConnected && typeof opener.focus === "function") opener.focus({ preventScroll: true });
   }
 
-  [reportModal, settingsModal, profileModal, emergencyModal, safetyCheckModal, sourcesModal, reminderModal, voiceConsentModal].forEach((modal) => {
+  [reportModal, settingsModal, profileModal, historyModal, emergencyModal, safetyCheckModal, sourcesModal, reminderModal, voiceConsentModal].forEach((modal) => {
     modal.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;
       const focusable = Array.from(modal.querySelectorAll(
@@ -1571,8 +1572,12 @@
       remove.setAttribute("aria-label", t("history.delete") + ": " + titleText);
       open.addEventListener("click", () => {
         if (!window.HealthChatConversations.open(conversation.id)) return;
-        closeModal(profileModal);
-        $("message").focus({ preventScroll: true });
+        closeModal(historyModal);
+        if (patientWorkspace.classList.contains("hidden")) {
+          enterPatientSpace($("home-history")).then(() => $("message").focus({ preventScroll: true }));
+        } else {
+          $("message").focus({ preventScroll: true });
+        }
       });
       remove.addEventListener("click", () => {
         window.HealthChatConversations.delete(conversation.id);
@@ -1585,7 +1590,18 @@
 
   historyNew.addEventListener("click", () => {
     if (!window.HealthChatConversations.startNew()) return;
-    closeModal(profileModal);
+    closeModal(historyModal);
+    if (patientWorkspace.classList.contains("hidden")) enterPatientSpace($("home-new-chat"));
+  });
+  const beginNewChatFromHome = async (opener) => {
+    if (!window.HealthChatConversations.startNew()) return;
+    await enterPatientSpace(opener);
+  };
+  $("home-new-chat").addEventListener("click", (event) => beginNewChatFromHome(event.currentTarget));
+  $("btn-new-chat").addEventListener("click", () => window.HealthChatConversations.startNew());
+  $("home-history").addEventListener("click", (event) => {
+    renderHistory();
+    openModal(historyModal, event.currentTarget);
   });
   historyClear.addEventListener("click", () => {
     if (!window.confirm(t("history.clearConfirm"))) return;
